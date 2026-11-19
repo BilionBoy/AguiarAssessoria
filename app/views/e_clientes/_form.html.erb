@@ -103,8 +103,10 @@
         <div class="col-md-2">
           <div class="form-group">
             <label class="form-label" for="endereco_uf">UF</label>
-            <input type="text" id="endereco_uf" class="form-control" readonly tabindex="-1"
-                   value="<%= cidade_moradia&.g_estado&.sigla %>" placeholder="Pela cidade">
+            <select id="endereco_uf" class="form-select">
+              <option value="">UF</option>
+              <%= options_for_select(GEstado.order(:sigla).pluck(:sigla), cidade_moradia&.g_estado&.sigla) %>
+            </select>
           </div>
         </div>
         <div class="col-md-4">
@@ -484,9 +486,14 @@
     });
 
     // ===== Cidade onde mora: busca por nome em todo o Brasil; a UF vem junto =====
+    // Monta depois do $(document).ready do custom.js: a versão antiga dele (ainda no cache de quem abriu
+    // o sistema antes) aplicava o select2 do template por cima deste campo e a busca deixava de funcionar.
     const ufMoradia = document.getElementById("endereco_uf");
-    if ($?.fn?.select2) {
-      const $cidadeMoradia = $(".js-cidade-moradia");
+    if ($?.fn?.select2) $(() => {
+      const $cidadeMoradia = $("select.js-cidade-moradia");
+      $(".js-cidade-moradia").not("select").remove();
+      if ($cidadeMoradia.data("select2")) $cidadeMoradia.select2("destroy");
+      $cidadeMoradia.siblings(".select2-container").remove();
       $cidadeMoradia.select2({
         width: "100%",
         placeholder: "Digite o nome da cidade",
@@ -501,7 +508,7 @@
           url: "/municipios",
           dataType: "json",
           delay: 200,
-          data: (p) => ({ q: p.term }),
+          data: (p) => ({ q: p.term, uf: ufMoradia.value }),
           processResults: (dados) => ({ results: dados.map((c) => ({ id: c.id, text: `${c.nome} - ${c.uf}`, uf: c.uf })) })
         }
       });
@@ -509,8 +516,13 @@
       $cidadeMoradia.on("select2:open", () => {
         document.querySelector(".select2-container--open .select2-search__field")?.focus();
       });
+      // UF e cidade funcionam nas duas ordens: a cidade escolhida preenche a UF; a UF escolhida antes
+      // limita a busca às cidades dela e tira a cidade de outro estado que estivesse marcada.
       $cidadeMoradia.on("select2:select", (e) => { ufMoradia.value = e.params.data.uf; });
-      $cidadeMoradia.on("select2:clear",  () => { ufMoradia.value = ""; });
-    }
+      ufMoradia.addEventListener("change", () => {
+        const texto = $cidadeMoradia.find("option:selected").text();
+        if ($cidadeMoradia.val() && !texto.endsWith(` - ${ufMoradia.value}`)) $cidadeMoradia.val(null).trigger("change");
+      });
+    });
   })();
 </script>

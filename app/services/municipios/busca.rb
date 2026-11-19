@@ -7,11 +7,11 @@ module Municipios
     LIMITE = 20
 
     class << self
-      def por_nome(texto)
+      def por_nome(texto, sigla_uf: nil)
         termo = normalizar(texto)
         return [] if termo.size < 2
 
-        achados = lista.select { |c| c[:chave].include?(termo) }
+        achados = lista.select { |c| c[:chave].include?(termo) && (sigla_uf.blank? || c[:uf] == sigla_uf) }
         ordenados = achados.sort_by { |c| [c[:chave].start_with?(termo) ? 0 : 1, c[:chave].size] }
         ordenados.first(LIMITE).map { |c| c.except(:chave) }
       end

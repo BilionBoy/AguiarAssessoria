@@ -55,6 +55,11 @@ class Solicitacao1TelasTest < ActionDispatch::IntegrationTest
 
     get municipios_path, params: { q: 'ji parana' }
     assert_equal([%w[Ji-Paraná RO]], response.parsed_body.map { |c| [c['nome'], c['uf']] })
+
+    get municipios_path, params: { q: 'campinas', uf: 'RO' }
+    assert_empty response.parsed_body
+    get municipios_path, params: { q: 'campinas', uf: 'SP' }
+    assert_equal(['Campinas'], response.parsed_body.map { |c| c['nome'] })
   end
 
   test 'novo contrato salva valor com vírgula, sem comissão, e aparece certo na lista e no início' do
