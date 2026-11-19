@@ -105,11 +105,8 @@ ActiveRecord::Base.transaction do
   catalog_record(GStatusContrato, 'Cancelado')
   catalog_record(GStatusContrato, 'Reprovado')
 
-  catalog_record(GTipoOperacao, 'Novo contrato')
-  catalog_record(GTipoOperacao, 'Refinanciamento')
-  catalog_record(GTipoOperacao, 'Portabilidade')
-  catalog_record(GTipoOperacao, 'Cartao beneficio')
-  catalog_record(GTipoOperacao, 'Saque complementar')
+  # Tipos de operação na lista e na ordem do escritório (GTipoOperacao::CATALOGO).
+  TiposOperacao::Atualizar.call
 
   # Bancos com maior atuacao em credito consignado (INSS, servidores publicos e privado).
   upsert_record(GBanco, { codigo: '001' }, nome_fantasia: 'Banco do Brasil')

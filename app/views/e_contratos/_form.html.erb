@@ -195,7 +195,7 @@
     <div class="row g-3">
       <div class="col-md-4">
         <%= f.input :g_tipo_operacao_id,
-            collection: GTipoOperacao.all.order(:descricao),
+            collection: GTipoOperacao.na_ordem,
             label_method: :descricao,
             value_method: :id,
             prompt: "Tipo de operação...",
