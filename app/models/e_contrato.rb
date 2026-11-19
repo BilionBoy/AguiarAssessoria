@@ -5,7 +5,7 @@ class EContrato < ApplicationRecord
 
   belongs_to :e_empresa
   belongs_to :e_cliente
-  belongs_to :g_margem_tipo
+  belongs_to :g_margem_tipo, optional: true
   belongs_to :g_banco
   belongs_to :g_status_contrato
   belongs_to :g_tipo_operacao

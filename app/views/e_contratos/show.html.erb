@@ -24,7 +24,6 @@
           <div class="info-item"><span>Convênio</span><strong><%= @e_contrato.g_orgao&.descricao || "-" %></strong></div>
           <div class="info-item"><span>Tipo de Operação</span><strong><%= @e_contrato.g_tipo_operacao&.descricao || "-" %></strong></div>
           <div class="info-item"><span>Banco</span><strong><%= @e_contrato.g_banco&.nome_fantasia || "-" %></strong></div>
-          <div class="info-item"><span>Tipo de Margem</span><strong><%= @e_contrato.g_margem_tipo&.descricao || "-" %></strong></div>
           <div class="info-item"><span>Produto / Tabela</span><strong><%= @e_contrato.produto.presence || "-" %></strong></div>
           <div class="info-item"><span>Status</span><strong><%= @e_contrato.g_status_contrato&.descricao || "-" %></strong></div>
         </div>
@@ -36,6 +35,10 @@
           <div class="info-item"><span>Parcelas</span><strong><%= @e_contrato.quantidade_parcelas %>x de <%= moeda(@e_contrato.valor_parcela) %></strong></div>
           <div class="info-item"><span>Comissão</span><strong><%= moeda(@e_contrato.valor_comissao) %></strong></div>
         </div>
+      </div>
+      <div class="info-section">
+        <h5 class="section-title">Observação</h5>
+        <div class="info-item observacao"><strong><%= @e_contrato.observacao.presence || "-" %></strong></div>
       </div>
       <div class="info-section">
         <h5 class="section-title">Datas e Responsável</h5>
@@ -64,4 +67,5 @@
                                 display: flex; flex-direction: column; gap: .15rem; }
   .e-contrato-show .info-item span { font-size: .7rem; text-transform: uppercase; color: #64748b; letter-spacing: .04em; }
   .e-contrato-show .info-item strong { font-size: .9rem; font-weight: 600; color: #0f172a; }
+  .e-contrato-show .info-item.observacao strong { font-weight: 500; white-space: pre-line; }
 </style>

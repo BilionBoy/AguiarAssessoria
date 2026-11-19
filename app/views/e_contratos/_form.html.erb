@@ -193,7 +193,7 @@
     </div>
 
     <div class="row g-3">
-      <div class="col-md-4">
+      <div class="col-md-6">
         <%= f.input :g_tipo_operacao_id,
             collection: GTipoOperacao.na_ordem,
             label_method: :descricao,
@@ -202,22 +202,13 @@
             label: "Tipo de Operação",
             input_html: { class: "form-select" } %>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-6">
         <%= f.input :g_banco_id,
             collection: GBanco.all.order(:nome_fantasia),
             label_method: :nome_fantasia,
             value_method: :id,
             prompt: "Banco...",
             label: "Banco",
-            input_html: { class: "form-select" } %>
-      </div>
-      <div class="col-md-4">
-        <%= f.input :g_margem_tipo_id,
-            collection: GMargemTipo.all.order(:descricao),
-            label_method: :descricao,
-            value_method: :id,
-            prompt: "Margem...",
-            label: "Tipo de Margem",
             input_html: { class: "form-select" } %>
       </div>
 
@@ -282,6 +273,15 @@
             required: true,
             input_html: { class: "form-control", type: "date",
                           value: (@e_contrato.data_cadastro || Date.current).iso8601 } %>
+      </div>
+
+      <div class="col-12">
+        <%= f.input :observacao,
+            as: :text,
+            label: "Observação",
+            required: false,
+            placeholder: "Anotações sobre a proposta (opcional)",
+            input_html: { class: "form-control", rows: 3 } %>
       </div>
     </div>
   </div>

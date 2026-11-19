@@ -138,6 +138,7 @@ pt-BR:
         g_orgao_id: "Convênio"
         g_orgao: "Convênio"
         valor_total: "Valor Liberado"
+        observacao: "Observação"
         g_margem_tipo_id: "Tipo de Margem"
         g_banco_id: "Banco"
         g_status_contrato_id: "Status do Contrato"

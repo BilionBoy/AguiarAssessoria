@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_19_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -110,7 +110,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000005) do
     t.bigint "g_banco_id", null: false
     t.bigint "g_status_contrato_id", null: false
     t.bigint "g_tipo_operacao_id", null: false
-    t.bigint "g_margem_tipo_id", null: false
+    t.bigint "g_margem_tipo_id"
     t.string "numero_contrato", null: false
     t.string "produto"
     t.decimal "valor_total", null: false
@@ -122,6 +122,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000005) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "g_orgao_id"
+    t.text "observacao"
     t.index ["e_cliente_id"], name: "index_e_contratos_on_e_cliente_id"
     t.index ["e_empresa_id"], name: "index_e_contratos_on_e_empresa_id"
     t.index ["g_banco_id"], name: "index_e_contratos_on_g_banco_id"

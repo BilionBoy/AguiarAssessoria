@@ -52,7 +52,6 @@ module SimpliGraph
       g_banco_id: GBanco.find_or_create_by!(codigo: '707') { |b| b.nome_fantasia = 'Banco Daycoval' }.id,
       g_status_contrato_id: GStatusContrato.find_or_create_by!(descricao: 'Pago').id,
       g_tipo_operacao_id: tipo_operacao_id || tipo_operacao.id,
-      g_margem_tipo_id: GMargemTipo.find_or_create_by!(descricao: 'Margem consignavel').id,
       quantidade_parcelas: '96', valor_parcela: 'R$ 218,63', valor_total: 'R$ 8.680,27', valor_comissao: '',
       data_pagamento: '2026-11-11', data_cadastro: '2026-11-10'
     }

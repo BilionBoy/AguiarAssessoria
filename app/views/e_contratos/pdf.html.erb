@@ -352,17 +352,9 @@
         </div>
 
         <div class="field-row">
-          <div class="field" style="width:60%">
+          <div class="field" style="width:100%">
             <span class="field-label">Endereço</span>
-            <span class="field-value"><%= @e_contrato.e_cliente&.endereco %></span>
-          </div>
-          <div class="field" style="width:20%">
-            <span class="field-label">Cidade</span>
-            <span class="field-value"><%= @e_contrato.e_cliente&.g_cidade&.nome %></span>
-          </div>
-          <div class="field" style="width:20%">
-            <span class="field-label">Bairro</span>
-            <span class="field-value"><%= @e_contrato.e_cliente&.g_bairro&.nome %></span>
+            <span class="field-value"><%= @e_contrato.e_cliente&.endereco_completo %></span>
           </div>
         </div>
 
@@ -431,13 +423,9 @@
             </div>
           </div>
           <div class="field-row">
-            <div class="field" style="width:30%">
+            <div class="field" style="width:55%">
               <span class="field-label">Produto / Tabela</span>
               <span class="field-value"><%= @e_contrato.produto %></span>
-            </div>
-            <div class="field" style="width:25%">
-              <span class="field-label">Margem Tipo</span>
-              <span class="field-value"><%= @e_contrato.g_margem_tipo&.descricao %></span>
             </div>
             <div class="field" style="width:25%">
               <span class="field-label">Valor Liberado (R$)</span>
@@ -462,6 +450,14 @@
               <span class="field-value"><%= @e_contrato.data_cadastro&.strftime("%d/%m/%Y") %></span>
             </div>
           </div>
+          <% if @e_contrato.observacao.present? %>
+            <div class="field-row">
+              <div class="field" style="width:100%">
+                <span class="field-label">Observação</span>
+                <span class="field-value" style="white-space: pre-line;"><%= @e_contrato.observacao %></span>
+              </div>
+            </div>
+          <% end %>
         </div>
       </div>
 

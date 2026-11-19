@@ -93,6 +93,31 @@ class Solicitacao1TelasTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'value="8.680,27"'
   end
 
+  test 'proposta sem tipo de margem e com observação' do
+    get new_e_contrato_path
+    assert_not_includes response.body, 'Tipo de Margem'
+    assert_includes response.body, 'Observação'
+
+    atributos = contrato_attrs(cliente).merge(observacao: "Cliente pediu retorno\nna sexta")
+    post e_contratos_path, params: { e_contrato: atributos }
+    assert_redirected_to e_contratos_path
+    contrato = EContrato.last
+    assert_nil contrato.g_margem_tipo_id
+    get e_contrato_path(contrato)
+    assert_includes response.body, "Cliente pediu retorno\nna sexta"
+  end
+
+  test 'ficha em PDF monta com cidade, endereço completo e observação' do
+    pvh = cidade('Porto Velho')
+    registro = cliente(g_cidade: pvh, endereco: 'Rua A', numero: '10', endereco_g_cidade: pvh)
+    atributos = contrato_attrs(registro).merge(user: admin, e_empresa: empresa, observacao: 'Ligar antes')
+    contrato = EContrato.create!(atributos)
+    # A página que vira PDF (o wkhtmltopdf só existe na imagem Docker).
+    html = EContratosController.render(template: 'e_contratos/pdf', layout: false, assigns: { e_contrato: contrato })
+    assert_includes html, 'Rua A, 10 - Porto Velho/RO'
+    assert_includes html, 'Ligar antes'
+  end
+
   test 'contrato sem convênio volta com o aviso' do
     post e_contratos_path, params: { e_contrato: contrato_attrs(cliente).merge(g_orgao_id: '') }
     assert_response :unprocessable_entity
