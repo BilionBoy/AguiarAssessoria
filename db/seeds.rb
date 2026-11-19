@@ -20,22 +20,6 @@ BRAZIL_STATES = [
   %w[SE Sergipe], %w[TO Tocantins]
 ].freeze
 
-# Municipios de Rondonia (base operacional atual da empresa). Demais UFs ficam so com o
-# registro do estado; municipios de outras UFs sao cadastrados manualmente quando surgir cliente la.
-RONDONIA_CIDADES = [
-  "Alta Floresta D'Oeste", 'Alto Alegre dos Parecis', 'Alto Paraiso', "Alvorada D'Oeste",
-  'Ariquemes', 'Buritis', 'Cabixi', 'Cacaulandia', 'Cacoal', 'Campo Novo de Rondonia',
-  'Candeias do Jamari', 'Castanheiras', 'Cerejeiras', 'Chupinguaia', 'Colorado do Oeste',
-  'Corumbiara', 'Costa Marques', 'Cujubim', "Espigao D'Oeste", 'Governador Jorge Teixeira',
-  'Guajara-Mirim', 'Itapua do Oeste', 'Jaru', 'Ji-Parana', "Machadinho D'Oeste",
-  'Ministro Andreazza', 'Mirante da Serra', 'Monte Negro', "Nova Brasilandia D'Oeste",
-  'Nova Mamore', 'Nova Uniao', 'Novo Horizonte do Oeste', 'Ouro Preto do Oeste', 'Parecis',
-  'Pimenta Bueno', 'Pimenteiras do Oeste', 'Porto Velho', 'Presidente Medici',
-  'Primavera de Rondonia', 'Rio Crespo', 'Rolim de Moura', "Santa Luzia D'Oeste",
-  "Sao Felipe D'Oeste", 'Sao Francisco do Guapore', 'Sao Miguel do Guapore', 'Seringueiras',
-  'Teixeiropolis', 'Theobroma', 'Urupa', 'Vale do Anari', 'Vale do Paraiso', 'Vilhena'
-].freeze
-
 def upsert_record(klass, find_by, attributes = {})
   record = klass.find_or_initialize_by(find_by)
   record.assign_attributes(attributes)
@@ -85,11 +69,9 @@ ActiveRecord::Base.transaction do
   end
   estado_ro = estados_por_sigla.fetch('RO')
 
-  # Municipios: populados de fato so para Rondonia, onde a empresa opera hoje.
-  cidades_ro_por_nome = RONDONIA_CIDADES.each_with_object({}) do |nome, memo|
-    memo[nome] = upsert_record(GCidade, { nome_fantasia: nome, g_estado: estado_ro })
-  end
-  cidade_porto_velho = cidades_ro_por_nome.fetch('Porto Velho')
+  # Municipios: todos os do IBGE (db/seed_files/municipios_ibge.csv), para a cidade sempre seguir a UF escolhida.
+  Municipios::ImportarIbge.call
+  cidade_porto_velho = GCidade.find_by!(codigo_ibge: 1_100_205)
 
   upsert_record(GBairro, { descricao: 'Centro', g_cidade: cidade_porto_velho })
   upsert_record(GBairro, { descricao: 'Costa e Silva', g_cidade: cidade_porto_velho })
@@ -198,7 +180,7 @@ ActiveRecord::Base.transaction do
   puts "Tipos de usuario: #{GTipoUsuario.count}"
   puts "Status de usuario: #{GStatusUser.count}"
   puts "Estados: #{GEstado.count}"
-  puts "Municipios (RO): #{GCidade.count}"
+  puts "Municipios: #{GCidade.count}"
   puts "Bancos: #{GBanco.count}"
   puts "Tipos de operacao: #{GTipoOperacao.count}"
 end

@@ -31,7 +31,9 @@
           <%= f.input :nome_social, label: "Nome social", placeholder: "Nome social (opcional)" %>
         </div>
         <div class="col-md-4">
-          <%= f.input :cpf, label: "CPF", input_html: { maxlength: 11, placeholder: "Somente números" } %>
+          <%= f.input :cpf, label: "CPF",
+                input_html: { maxlength: 14, inputmode: "numeric", class: "js-cpf", placeholder: "000.000.000-00",
+                              value: @e_cliente.cpf_formatado } %>
         </div>
         <div class="col-md-4">
           <%= f.input :g_sexo_id,
@@ -47,6 +49,7 @@
                 start_year: 1900,
                 end_year: Date.today.year,
                 order: [:day, :month, :year],
+                include_blank: true,
                 label: "Data de nascimento" %>
         </div>
         <div class="col-md-3 d-flex align-items-end pb-2">
@@ -60,50 +63,60 @@
       <div class="row g-3">
         <div class="col-md-4">
           <%= f.input :g_estado_id,
-                collection: GEstado.all,
-                label_method: :nome_fantasia,
+                collection: GEstado.order(:nome_fantasia),
+                label_method: ->(e) { "#{e.sigla} - #{e.nome_fantasia}" },
                 value_method: :id,
                 label: "UF Nascimento",
                 prompt: "Selecione" %>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-8">
           <%= f.input :g_cidade_id,
-                collection: GCidade.all,
+                collection: GCidade.where(g_estado_id: @e_cliente.g_estado_id).order(:nome_fantasia),
                 label_method: :nome_fantasia,
                 value_method: :id,
                 label: "Cidade Nascimento",
-                prompt: "Selecione" %>
+                prompt: @e_cliente.g_estado_id ? "Selecione" : "Selecione a UF primeiro" %>
+        </div>
+
+        <div class="col-12"><span class="section-label">Endereço onde mora</span></div>
+        <div class="col-md-9">
+          <%= f.input :endereco, label: "Endereço", placeholder: "Rua, avenida, travessa..." %>
+        </div>
+        <div class="col-md-3">
+          <%= f.input :numero, label: "Número", placeholder: "Nº ou S/N" %>
+        </div>
+        <div class="col-md-6">
+          <%= f.input :bairro, label: "Bairro", placeholder: "Bairro",
+                input_html: { value: @e_cliente.bairro_exibicao } %>
+        </div>
+        <div class="col-md-6">
+          <%= f.input :complemento, label: "Complemento", placeholder: "Casa, apto, bloco, ponto de referência" %>
+        </div>
+        <div class="col-md-6">
+          <% cidade_moradia = @e_cliente.endereco_g_cidade %>
+          <%= f.input :endereco_g_cidade_id,
+                collection: cidade_moradia ? [["#{cidade_moradia.nome_fantasia} - #{cidade_moradia.g_estado&.sigla}", cidade_moradia.id]] : [],
+                label: "Cidade",
+                include_blank: true,
+                input_html: { class: "js-cidade-moradia" } %>
+        </div>
+        <div class="col-md-2">
+          <div class="form-group">
+            <label class="form-label" for="endereco_uf">UF</label>
+            <input type="text" id="endereco_uf" class="form-control" readonly tabindex="-1"
+                   value="<%= cidade_moradia&.g_estado&.sigla %>" placeholder="Pela cidade">
+          </div>
         </div>
         <div class="col-md-4">
-          <%= f.input :g_bairro_id,
-                collection: GBairro.all,
-                label_method: :descricao,
-                value_method: :id,
-                label: "Bairro que morra",
-                prompt: "Selecione" %>
+          <%= f.input :cep, label: "CEP", input_html: { class: "js-cep", inputmode: "numeric", placeholder: "00000-000" } %>
         </div>
-        <div class="col-12">
-          <%= f.input :endereco, label: "Endereço completo", placeholder: "Rua, número, complemento" %>
-        </div>
+
         <div class="col-md-8">
           <%= f.input :email, placeholder: "email@exemplo.com" %>
         </div>
         <div class="col-md-4">
-          <%= f.input :telefone, label: "Telefone", input_html: { placeholder: "(99) 99999-9999" } %>
-        </div>
-        <div class="col-md-4">
-          <%= f.input :g_banco_id,
-                collection: GBanco.all,
-                label_method: :nome_fantasia,
-                value_method: :id,
-                label: "Banco",
-                prompt: "Selecione" %>
-        </div>
-        <div class="col-md-4">
-          <%= f.input :agencia, label: "Agência", placeholder: "Agência" %>
-        </div>
-        <div class="col-md-4">
-          <%= f.input :conta, label: "Conta", placeholder: "Conta" %>
+          <%= f.input :telefone, label: "Telefone",
+                input_html: { class: "js-telefone", inputmode: "tel", placeholder: "(00) 99999-9999" } %>
         </div>
       </div>
     </div>
@@ -175,7 +188,8 @@
                   </div>
                   <div class="col-md-4">
                     <%= f.input :cpf_representante_legal, label: "CPF do representante",
-                          input_html: { placeholder: "Somente números", maxlength: 11 } %>
+                          input_html: { class: "js-cpf", inputmode: "numeric", placeholder: "000.000.000-00", maxlength: 14,
+                                        value: DocumentoPessoal.cpf_formatado(@e_cliente.cpf_representante_legal) } %>
                   </div>
                 </div>
               </div>
@@ -205,6 +219,21 @@
               </div>
             </div>
           </div>
+        </div>
+        <div class="col-12"><span class="section-label">Dados bancários</span></div>
+        <div class="col-md-4">
+          <%= f.input :g_banco_id,
+                collection: GBanco.order(:nome_fantasia),
+                label_method: :nome_fantasia,
+                value_method: :id,
+                label: "Banco",
+                prompt: "Selecione" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :agencia, label: "Agência", placeholder: "Agência" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.input :conta, label: "Conta", placeholder: "Conta com dígito" %>
         </div>
       </div>
     </div>
@@ -361,7 +390,7 @@
   .fg .form-group { margin-bottom:0; }
 </style>
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
+  (() => {
     let currentStep = 1;
     const totalSteps = 4;
 
@@ -425,5 +454,63 @@
     };
     pensionistaCheck?.addEventListener("change", toggleInstituidor);
     toggleInstituidor();
-  });
+
+    // ===== Máscaras =====
+    const $ = window.jQuery;
+    if ($?.fn?.mask) {
+      $(".js-cpf").mask("000.000.000-00");
+      $(".js-cep").mask("00000-000");
+      const mascaraTelefone = (v) => v.replace(/\D/g, "").length > 10 ? "(00) 00000-0000" : "(00) 0000-00009";
+      $(".js-telefone").mask(mascaraTelefone, {
+        onKeyPress: (v, e, campo, opcoes) => campo.mask(mascaraTelefone(v), opcoes)
+      });
+    }
+
+    // ===== Cidade de nascimento segue a UF escolhida =====
+    const ufNascimento     = document.getElementById("e_cliente_g_estado_id");
+    const cidadeNascimento = document.getElementById("e_cliente_g_cidade_id");
+    const preencherCidades = (texto, lista = []) => {
+      cidadeNascimento.replaceChildren(new Option(texto, ""), ...lista.map((c) => new Option(c.nome, c.id)));
+    };
+    ufNascimento?.addEventListener("change", async () => {
+      if (!ufNascimento.value) return preencherCidades("Selecione a UF primeiro");
+      preencherCidades("Carregando cidades...");
+      try {
+        const resposta = await fetch(`/municipios?g_estado_id=${ufNascimento.value}`, { headers: { Accept: "application/json" } });
+        preencherCidades("Selecione", await resposta.json());
+      } catch (_) {
+        preencherCidades("Não foi possível carregar as cidades");
+      }
+    });
+
+    // ===== Cidade onde mora: busca por nome em todo o Brasil; a UF vem junto =====
+    const ufMoradia = document.getElementById("endereco_uf");
+    if ($?.fn?.select2) {
+      const $cidadeMoradia = $(".js-cidade-moradia");
+      $cidadeMoradia.select2({
+        width: "100%",
+        placeholder: "Digite o nome da cidade",
+        allowClear: true,
+        minimumInputLength: 2,
+        language: {
+          inputTooShort: () => "Digite ao menos 2 letras",
+          noResults: () => "Nenhuma cidade encontrada",
+          searching: () => "Buscando..."
+        },
+        ajax: {
+          url: "/municipios",
+          dataType: "json",
+          delay: 200,
+          data: (p) => ({ q: p.term }),
+          processResults: (dados) => ({ results: dados.map((c) => ({ id: c.id, text: `${c.nome} - ${c.uf}`, uf: c.uf })) })
+        }
+      });
+      // Com o jQuery 3.6+ o select2 abre sem pôr o cursor na busca; sem isso a pessoa digita e nada acontece.
+      $cidadeMoradia.on("select2:open", () => {
+        document.querySelector(".select2-container--open .select2-search__field")?.focus();
+      });
+      $cidadeMoradia.on("select2:select", (e) => { ufMoradia.value = e.params.data.uf; });
+      $cidadeMoradia.on("select2:clear",  () => { ufMoradia.value = ""; });
+    }
+  })();
 </script>

@@ -6,6 +6,8 @@ Rails.application.routes.draw do
   get  'admin/index'
   get  'home/index'
 
+  get 'municipios', to: 'municipios#index', defaults: { format: :json }
+
   # Rotas Scaffold
   resources :g_tipo_usuarios
   resources :g_sexos

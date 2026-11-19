@@ -38,7 +38,7 @@
         <div class="stat-label">Metas Alcançadas</div>
         <div class="stat-badge <%= @percentual_metas >= 50 ? 'positive' : 'attention' %>">
           <i data-lucide="<%= @percentual_metas >= 50 ? 'check-circle' : 'alert-circle' %>" style="width: 12px; height: 12px;"></i>
-          <%= number_to_currency(@realizado_mes, unit: "R$ ", separator: ",", delimiter: ".") %> de <%= number_to_currency(@meta_mes, unit: "R$ ", separator: ",", delimiter: ".") %>
+          <%= moeda(@realizado_mes) %> de <%= moeda(@meta_mes) %>
         </div>
       </div>
       <div class="stat-card warning">
@@ -59,7 +59,7 @@
           <div class="stat-icon accent">
             <i data-lucide="credit-card" style="width: 24px; height: 24px;"></i>
           </div>
-          <div class="stat-value"><%= number_to_currency(@comissoes_mes, unit: "R$ ", separator: ",", delimiter: ".") %></div>
+          <div class="stat-value"><%= moeda(@comissoes_mes) %></div>
         </div>
         <div class="stat-label">Comissões do Mês</div>
         <div class="stat-badge <%= @crescimento_comissoes >= 0 ? 'positive' : 'negative' %>">
@@ -106,13 +106,13 @@
                           <%= contrato.e_cliente.nome_completo %>
                         </div>
                         <div style="color: var(--neutral-500); font-size: 13px;">
-                          <%= contrato.e_cliente.email || contrato.e_cliente.cpf %>
+                          <%= contrato.e_cliente.email.presence || contrato.e_cliente.cpf_formatado %>
                         </div>
                       </div>
                     </div>
                   </td>
                   <td style="font-weight: 600; color: var(--neutral-900);">
-                    <%= number_to_currency(contrato.valor_total, unit: "R$ ", separator: ",", delimiter: ".") %>
+                    <%= moeda(contrato.valor_total) %>
                   </td>
                   <td style="color: var(--neutral-600);"><%= contrato.quantidade_parcelas %>x</td>
                   <td>
@@ -144,7 +144,7 @@
                           <i data-lucide="edit" style="width: 16px; height: 16px;"></i>
                           Editar
                         <% end %>
-                        <%= link_to e_contrato_path(contrato, format: :pdf), class: "dropdown-item", target: "_blank" do %>
+                        <%= link_to pdf_e_contrato_path(contrato), class: "dropdown-item", target: "_blank" do %>
                           <i data-lucide="download" style="width: 16px; height: 16px;"></i>
                           Download
                         <% end %>

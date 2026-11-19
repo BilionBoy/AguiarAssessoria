@@ -1,88 +1,67 @@
-<div class="container">
+<div class="container e-contrato-show">
   <%= render "shared/notice" %>
-  <div class="card border-0 shadow shadow-sm">
-    <div class="card-header border-0 d-flex justify-content-between">
-      <span class="fs-4">Visualizar E Contrato</span>
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-0 pb-0">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <h2 class="contrato-titulo">Proposta <%= @e_contrato.numero_contrato %></h2>
+          <div class="contrato-subinfo">
+            <%= @e_contrato.e_cliente&.nome_completo %>
+            • CPF <strong><%= @e_contrato.e_cliente&.cpf_formatado %></strong>
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <%= link_to "Editar", edit_e_contrato_path(@e_contrato), class: "btn btn-primary" %>
+          <%= link_to "Ficha PDF", pdf_e_contrato_path(@e_contrato), class: "btn btn-danger", target: "_blank" %>
+          <%= link_to "Voltar", e_contratos_path, class: "btn btn-secondary" %>
+        </div>
+      </div>
     </div>
     <div class="card-body">
-      <div id="<%= dom_id @e_contrato %>">
-          <p>
-            <strong>E Empresa:</strong>
-            <%= @e_contrato.e_empresa %>
-          </p>
-          <p>
-            <strong>E Cliente:</strong>
-            <%= @e_contrato.e_cliente %>
-          </p>
-          <p>
-            <strong>User:</strong>
-            <%= @e_contrato.user %>
-          </p>
-          <p>
-            <strong>Numero Contrato:</strong>
-            <%= @e_contrato.numero_contrato %>
-          </p>
-          <p>
-            <strong>G Banco:</strong>
-            <%= @e_contrato.g_banco %>
-          </p>
-          <p>
-            <strong>G Status Contrato:</strong>
-            <%= @e_contrato.g_status_contrato %>
-          </p>
-          <p>
-            <strong>G Tipo Operacao:</strong>
-            <%= @e_contrato.g_tipo_operacao %>
-          </p>
-          <p>
-            <strong>Produto:</strong>
-            <%= @e_contrato.produto %>
-          </p>
-          <p>
-            <strong>Valor Total:</strong>
-            <%= @e_contrato.valor_total %>
-          </p>
-          <p>
-            <strong>Quantidade Parcelas:</strong>
-            <%= @e_contrato.quantidade_parcelas %>
-          </p>
-          <p>
-            <strong>Valor Parcela:</strong>
-            <%= @e_contrato.valor_parcela %>
-          </p>
-          <p>
-            <strong>Valor Comissao:</strong>
-            <%= @e_contrato.valor_comissao %>
-          </p>
-          <p>
-            <strong>Data Inicio:</strong>
-            <%= @e_contrato.data_inicio %>
-          </p>
-          <p>
-            <strong>Data Fim:</strong>
-            <%= @e_contrato.data_fim %>
-          </p>
-          <p>
-            <strong>User Created:</strong>
-            <%= @e_contrato.user_created %>
-          </p>
-          <p>
-            <strong>User Updated:</strong>
-            <%= @e_contrato.user_updated %>
-          </p>
+      <div class="info-section">
+        <h5 class="section-title">Operação</h5>
+        <div class="info-grid">
+          <div class="info-item"><span>Convênio</span><strong><%= @e_contrato.g_orgao&.descricao || "-" %></strong></div>
+          <div class="info-item"><span>Tipo de Operação</span><strong><%= @e_contrato.g_tipo_operacao&.descricao || "-" %></strong></div>
+          <div class="info-item"><span>Banco</span><strong><%= @e_contrato.g_banco&.nome_fantasia || "-" %></strong></div>
+          <div class="info-item"><span>Tipo de Margem</span><strong><%= @e_contrato.g_margem_tipo&.descricao || "-" %></strong></div>
+          <div class="info-item"><span>Produto / Tabela</span><strong><%= @e_contrato.produto.presence || "-" %></strong></div>
+          <div class="info-item"><span>Status</span><strong><%= @e_contrato.g_status_contrato&.descricao || "-" %></strong></div>
+        </div>
+      </div>
+      <div class="info-section">
+        <h5 class="section-title">Valores</h5>
+        <div class="info-grid">
+          <div class="info-item"><span>Valor Liberado</span><strong><%= moeda(@e_contrato.valor_total) %></strong></div>
+          <div class="info-item"><span>Parcelas</span><strong><%= @e_contrato.quantidade_parcelas %>x de <%= moeda(@e_contrato.valor_parcela) %></strong></div>
+          <div class="info-item"><span>Comissão</span><strong><%= moeda(@e_contrato.valor_comissao) %></strong></div>
+        </div>
+      </div>
+      <div class="info-section">
+        <h5 class="section-title">Datas e Responsável</h5>
+        <div class="info-grid">
+          <div class="info-item"><span>Data de Pagamento</span><strong><%= data_br(@e_contrato.data_pagamento) %></strong></div>
+          <div class="info-item"><span>Data de Cadastro</span><strong><%= data_br(@e_contrato.data_cadastro) %></strong></div>
+          <div class="info-item"><span>Cadastrado por</span><strong><%= @e_contrato.user&.nome_completo || "-" %></strong></div>
+        </div>
       </div>
     </div>
-    <div class="card-footer border-0 d-flex justify-content-between">
-      <div>
-        <%= link_to edit_e_contrato_path(@e_contrato), class: "btn btn-primary" do %>
-          <i class="bi bi-pencil-square"></i> Editar
-        <% end %>
-        <%= link_to pdf_e_contrato_path(@e_contrato), class: "btn btn-danger", target: "_blank" do %>
-          <i class="bi bi-file-earmark-pdf"></i> Ficha PDF
-        <% end %>
-        <%= link_to "Voltar", e_contratos_path, class: "btn btn-secondary" %>
-      </div>
-      <%= button_to "Deletar", @e_contrato, method: :delete, class: "btn btn-outline-danger border-0" %>
+    <div class="card-footer bg-white border-0 d-flex justify-content-end">
+      <%= button_to "Excluir", @e_contrato, method: :delete, class: "btn btn-outline-danger",
+            data: { turbo_confirm: "Tem certeza que deseja excluir esta proposta?" } %>
     </div>
   </div>
 </div>
+<style>
+  .e-contrato-show { max-width: 1200px; }
+  .contrato-titulo { color: #000; font-weight: 700; margin-bottom: .25rem; }
+  .contrato-subinfo { font-size: .85rem; color: #64748b; }
+  .e-contrato-show .info-section { margin-bottom: 2rem; }
+  .e-contrato-show .section-title { font-size: .9rem; font-weight: 700; color: #1e293b; margin-bottom: .75rem;
+                                    border-bottom: 1px solid #e5e7eb; padding-bottom: .25rem; }
+  .e-contrato-show .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .e-contrato-show .info-item { background: #f8fafc; border-radius: 10px; padding: .75rem .9rem;
+                                display: flex; flex-direction: column; gap: .15rem; }
+  .e-contrato-show .info-item span { font-size: .7rem; text-transform: uppercase; color: #64748b; letter-spacing: .04em; }
+  .e-contrato-show .info-item strong { font-size: .9rem; font-weight: 600; color: #0f172a; }
+</style>

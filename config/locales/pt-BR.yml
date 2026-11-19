@@ -1,4 +1,10 @@
 pt-BR:
+  messages:
+    created_successfully: "Cadastro salvo com sucesso."
+    updated_successfully: "Alterações salvas com sucesso."
+    deleted_successfully: "Registro excluído."
+    delete_failed_due_to_dependencies: "Não foi possível excluir: existem registros ligados a este."
+    not_found: "Registro não encontrado."
   pagy:
     items:
       one: "item"
@@ -128,7 +134,10 @@ pt-BR:
         e_empresa_id: "Empresa"
         e_cliente_id: "Cliente"
         user_id: "Usuário"
-        numero_contrato: "Número do Contrato"
+        numero_contrato: "Número da Proposta"
+        g_orgao_id: "Convênio"
+        g_orgao: "Convênio"
+        valor_total: "Valor Liberado"
         g_margem_tipo_id: "Tipo de Margem"
         g_banco_id: "Banco"
         g_status_contrato_id: "Status do Contrato"

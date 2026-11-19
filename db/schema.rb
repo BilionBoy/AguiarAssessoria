@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_19_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -78,9 +78,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_000001) do
     t.string "nome_instituidor"
     t.string "matricula_instituidor"
     t.bigint "g_banco_id"
+    t.string "numero"
+    t.string "bairro"
+    t.string "complemento"
+    t.string "cep"
+    t.bigint "endereco_g_cidade_id"
     t.index ["cpf"], name: "index_e_clientes_on_cpf", unique: true
     t.index ["e_empresa_id"], name: "index_e_clientes_on_e_empresa_id"
     t.index ["email"], name: "index_e_clientes_on_email"
+    t.index ["endereco_g_cidade_id"], name: "index_e_clientes_on_endereco_g_cidade_id"
     t.index ["g_bairro_id"], name: "index_e_clientes_on_g_bairro_id"
     t.index ["g_banco_id"], name: "index_e_clientes_on_g_banco_id"
     t.index ["g_cidade_id"], name: "index_e_clientes_on_g_cidade_id"
@@ -110,15 +116,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_000001) do
     t.decimal "valor_total", null: false
     t.integer "quantidade_parcelas", null: false
     t.decimal "valor_parcela", null: false
-    t.decimal "valor_comissao", null: false
+    t.decimal "valor_comissao"
     t.date "data_pagamento", null: false
     t.date "data_cadastro", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "g_orgao_id"
     t.index ["e_cliente_id"], name: "index_e_contratos_on_e_cliente_id"
     t.index ["e_empresa_id"], name: "index_e_contratos_on_e_empresa_id"
     t.index ["g_banco_id"], name: "index_e_contratos_on_g_banco_id"
     t.index ["g_margem_tipo_id"], name: "index_e_contratos_on_g_margem_tipo_id"
+    t.index ["g_orgao_id"], name: "index_e_contratos_on_g_orgao_id"
     t.index ["g_status_contrato_id"], name: "index_e_contratos_on_g_status_contrato_id"
     t.index ["g_tipo_operacao_id"], name: "index_e_contratos_on_g_tipo_operacao_id"
     t.index ["user_id"], name: "index_e_contratos_on_user_id"
@@ -184,6 +192,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_000001) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "codigo_ibge"
+    t.index ["codigo_ibge"], name: "index_g_cidades_on_codigo_ibge", unique: true
     t.index ["g_estado_id"], name: "index_g_cidades_on_g_estado_id"
   end
 
@@ -310,6 +320,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_000001) do
   add_foreign_key "e_clientes", "g_bairros"
   add_foreign_key "e_clientes", "g_bancos"
   add_foreign_key "e_clientes", "g_cidades"
+  add_foreign_key "e_clientes", "g_cidades", column: "endereco_g_cidade_id"
   add_foreign_key "e_clientes", "g_estados"
   add_foreign_key "e_clientes", "g_orgaos"
   add_foreign_key "e_clientes", "g_sexos"
@@ -321,6 +332,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_000001) do
   add_foreign_key "e_contratos", "e_empresas"
   add_foreign_key "e_contratos", "g_bancos"
   add_foreign_key "e_contratos", "g_margem_tipos"
+  add_foreign_key "e_contratos", "g_orgaos"
   add_foreign_key "e_contratos", "g_status_contratos"
   add_foreign_key "e_contratos", "g_tipo_operacoes"
   add_foreign_key "e_contratos", "users"

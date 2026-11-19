@@ -154,18 +154,27 @@
     </div>
 
     <div class="row g-3">
-      <div class="col-md-8">
+      <div class="col-md-5">
+        <% clientes = ECliente.includes(:g_orgaos).order(:nome_completo) %>
         <%= f.input :e_cliente_id,
-            collection: ECliente.all.order(:nome_completo),
-            label_method: :nome_completo,
-            value_method: :id,
+            collection: clientes.map { |c| [c.nome_completo, c.id, { "data-convenios" => c.g_orgao_ids.join(",") }] },
             prompt: "Selecione o cliente...",
             label: "Cliente",
-            input_html: { class: "form-select" } %>
+            input_html: { class: "form-select js-cliente" } %>
+      </div>
+      <div class="col-md-3">
+        <%= f.input :g_orgao_id,
+            collection: GOrgao.order(:descricao),
+            label_method: :descricao,
+            value_method: :id,
+            prompt: "Convênio...",
+            label: "Convênio",
+            required: true,
+            input_html: { class: "form-select js-convenio" } %>
       </div>
       <div class="col-md-4">
         <%= f.input :numero_contrato,
-            label: "Número do Contrato",
+            label: "Número da Proposta",
             placeholder: "Ex: 2024001",
             input_html: { class: "form-control" } %>
       </div>
@@ -227,22 +236,28 @@
       </div>
       <div class="col-md-3">
         <%= f.input :valor_parcela,
+            as: :string,
             label: "Valor da Parcela (R$)",
-            placeholder: "0,00",
-            input_html: { class: "form-control" } %>
+            required: true,
+            input_html: { class: "form-control js-moeda", inputmode: "numeric", placeholder: "R$ 0,00",
+                          value: valor_no_campo(@e_contrato.valor_parcela) } %>
       </div>
       <div class="col-md-3">
         <%= f.input :valor_total,
+            as: :string,
             label: "Valor Liberado (R$)",
-            placeholder: "0,00",
-            input_html: { class: "form-control" } %>
+            required: true,
+            input_html: { class: "form-control js-moeda", inputmode: "numeric", placeholder: "R$ 0,00",
+                          value: valor_no_campo(@e_contrato.valor_total) } %>
       </div>
 
       <div class="col-md-3">
         <%= f.input :valor_comissao,
+            as: :string,
             label: "Comissão (R$)",
-            placeholder: "0,00",
-            input_html: { class: "form-control" } %>
+            required: false,
+            input_html: { class: "form-control js-moeda", inputmode: "numeric", placeholder: "R$ 0,00",
+                          value: valor_no_campo(@e_contrato.valor_comissao) } %>
       </div>
       <div class="col-md-3">
         <%= f.input :g_status_contrato_id,
@@ -255,15 +270,18 @@
       </div>
       <div class="col-md-3">
         <%= f.input :data_pagamento,
-            as: :date,
+            as: :string,
             label: "Data de Pagamento",
-            input_html: { class: "form-control", type: "date" } %>
+            required: true,
+            input_html: { class: "form-control", type: "date", value: @e_contrato.data_pagamento&.iso8601 } %>
       </div>
       <div class="col-md-3">
         <%= f.input :data_cadastro,
-            as: :date,
+            as: :string,
             label: "Data de Cadastro",
-            input_html: { class: "form-control", type: "date", value: Date.today } %>
+            required: true,
+            input_html: { class: "form-control", type: "date",
+                          value: (@e_contrato.data_cadastro || Date.current).iso8601 } %>
       </div>
     </div>
   </div>
@@ -281,3 +299,32 @@
   </div>
 
 <% end %>
+
+<script>
+  (() => {
+    // Dinheiro como na maquininha: os números entram pela direita (868027 → R$ 8.680,27).
+    // O jquery.maskMoney do template embaralhava os dígitos ao digitar.
+    const formatarReais = (texto) => {
+      const digitos = texto.replace(/\D/g, "").replace(/^0+/, "");
+      if (!digitos) return "";
+      const centavos = digitos.padStart(3, "0");
+      const inteiro = centavos.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return `R$ ${inteiro},${centavos.slice(-2)}`;
+    };
+    document.querySelectorAll(".js-moeda").forEach((campo) => {
+      if (campo.value) campo.value = formatarReais(campo.value);
+      campo.addEventListener("input", () => {
+        campo.value = formatarReais(campo.value);
+        campo.setSelectionRange(campo.value.length, campo.value.length);
+      });
+    });
+
+    // Ao escolher o cliente, o convênio já vem marcado quando ele tem um só.
+    const cliente  = document.querySelector(".js-cliente");
+    const convenio = document.querySelector(".js-convenio");
+    cliente?.addEventListener("change", () => {
+      const ids = (cliente.selectedOptions[0]?.dataset.convenios || "").split(",").filter(Boolean);
+      if (ids.length === 1 && !convenio.value) convenio.value = ids[0];
+    });
+  })();
+</script>

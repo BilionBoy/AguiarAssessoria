@@ -2,16 +2,19 @@
 
 class ECliente < ApplicationRecord
   include ValidacoesPorOrgao
+  include ValorMonetario
 
   # Associações
   belongs_to :e_empresa,        optional: true
   belongs_to :g_status_cliente, optional: true
   belongs_to :g_sexo,           optional: true
+  belongs_to :g_estado,         optional: true
   belongs_to :g_cidade,         optional: true
   belongs_to :g_bairro,         optional: true
   belongs_to :g_tipo_beneficio, optional: true
   belongs_to :g_margem_tipo,    optional: true
   belongs_to :g_banco,          optional: true
+  belongs_to :endereco_g_cidade, class_name: 'GCidade', optional: true
 
   has_and_belongs_to_many :g_orgaos, join_table: :e_clientes_g_orgaos
 
@@ -20,12 +23,31 @@ class ECliente < ApplicationRecord
   has_one_attached  :documento_identificacao
   has_many_attached :outros_documentos
 
+  valor_monetario :ultima_margem
+
   before_validation :set_status_padrao, on: :create
+  before_validation :normalizar_documentos
 
   # Validações
   validates :nome_completo,   presence: true
-  validates :cpf,             presence: true
+  validates :cpf,             presence: true, uniqueness: true
   validates :matricula, presence: true
+  validate :cpf_valido, if: :will_save_change_to_cpf?
+  validate :cpf_representante_valido, if: :cpf_representante_alterado?
+
+  def cpf_formatado
+    DocumentoPessoal.cpf_formatado(cpf)
+  end
+
+  def bairro_exibicao
+    bairro.presence || g_bairro&.descricao
+  end
+
+  def endereco_completo
+    linha = [endereco.presence, numero.presence].compact.join(', ')
+    cidade = endereco_g_cidade && "#{endereco_g_cidade.nome_fantasia}/#{endereco_g_cidade.g_estado&.sigla}"
+    [linha.presence, bairro_exibicao, complemento.presence, cidade, cep.presence && "CEP #{cep}"].compact.join(' - ')
+  end
 
   private
 
@@ -34,5 +56,24 @@ class ECliente < ApplicationRecord
 
     status_ativo = GStatusCliente.find_by('lower(descricao) = ?', 'ativo')
     self.g_status_cliente = status_ativo if status_ativo
+  end
+
+  def normalizar_documentos
+    self.cpf = DocumentoPessoal.digitos(cpf).presence if cpf.present?
+    self.cpf_representante_legal = DocumentoPessoal.digitos(cpf_representante_legal).presence
+    self.telefone = DocumentoPessoal.telefone_formatado(telefone)
+    self.cep = DocumentoPessoal.cep_formatado(cep)
+  end
+
+  def cpf_valido
+    errors.add(:cpf, 'inválido (confira os 11 números)') if cpf.present? && !DocumentoPessoal.cpf_valido?(cpf)
+  end
+
+  def cpf_representante_alterado?
+    cpf_representante_legal.present? && will_save_change_to_cpf_representante_legal?
+  end
+
+  def cpf_representante_valido
+    errors.add(:cpf_representante_legal, 'inválido') unless DocumentoPessoal.cpf_valido?(cpf_representante_legal)
   end
 end

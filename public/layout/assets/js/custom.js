@@ -94,7 +94,7 @@ $(document).ready(function () {
 
   $(".percentual-float").mask("00,00%", { reverse: true });
 
-  $(".select2").select2({
+  $("select.select2").select2({
     placeholder: "Selecione uma opção",
     allowClear: true,
     language: {
@@ -105,7 +105,7 @@ $(document).ready(function () {
   });
 
   // adiciona as variaveis de estilos do bootstrap aos components do select2
-  $(".select2").each(function () {
+  $("select.select2").each(function () {
     if ($(this).hasClass("is-invalid")) {
       $(this).next(".select2-container").addClass("is-invalid");
       $(this).next(".select2-container").removeClass("is-valid");

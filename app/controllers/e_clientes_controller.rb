@@ -6,7 +6,7 @@ class EClientesController < ApplicationController
   rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
 
   def index
-    @q = current_user.e_empresa.e_clientes.ransack(params[:q])
+    @q = current_user.e_empresa.e_clientes.ransack(filtros_da_busca)
     @pagy, @e_clientes = pagy(@q.result)
   end
 
@@ -58,6 +58,14 @@ class EClientesController < ApplicationController
       outros_documentos: [],
       g_orgao_ids: []
     )
+  end
+
+  # CPF digitado com máscara ("554.540.386-87") procura do jeito que está gravado: só números.
+  def filtros_da_busca
+    filtros = params.fetch(:q, {}).permit(:nome_completo_or_cpf_cont, :s).to_h
+    termo = filtros['nome_completo_or_cpf_cont'].to_s
+    filtros['nome_completo_or_cpf_cont'] = DocumentoPessoal.digitos(termo) if termo.match?(/\A[\d.\-\s]+\z/)
+    filtros
   end
 
   def set_e_cliente
