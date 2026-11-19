@@ -31,7 +31,6 @@ class ECliente < ApplicationRecord
   # Validações
   validates :nome_completo,   presence: true
   validates :cpf,             presence: true, uniqueness: true
-  validates :matricula, presence: true
   validate :cpf_valido, if: :will_save_change_to_cpf?
   validate :cpf_representante_valido, if: :cpf_representante_alterado?
 

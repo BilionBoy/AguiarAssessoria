@@ -81,10 +81,8 @@ ActiveRecord::Base.transaction do
   catalog_record(GSexo, 'Feminino')
   catalog_record(GSexo, 'Nao informado')
 
-  catalog_record(GOrgao, 'Estado')
-  catalog_record(GOrgao, 'INSS')
-  catalog_record(GOrgao, 'Federal')
-  catalog_record(GOrgao, 'Municipal')
+  # Convênios na lista e na ordem do escritório (GOrgao::CATALOGO).
+  Convenios::Atualizar.call
 
   catalog_record(GTipoBeneficio, 'Aposentadoria')
   catalog_record(GTipoBeneficio, 'Pensao por morte')

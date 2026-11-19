@@ -132,13 +132,13 @@
             <label class="section-label">Convênios <span class="hint">(pode selecionar mais de um)</span></label>
             <div class="convenios-grid">
               <input type="hidden" name="e_cliente[g_orgao_ids][]" value="">
-              <% GOrgao.all.each do |orgao| %>
+              <% GOrgao.na_ordem.each do |orgao| %>
                 <label class="convenio-item">
                   <input type="checkbox"
                          name="e_cliente[g_orgao_ids][]"
                          value="<%= orgao.id %>"
                          class="orgao-checkbox"
-                         data-label="<%= orgao.descricao.to_s.downcase %>"
+                         data-codigo="<%= orgao.codigo %>"
                          <%= "checked" if @e_cliente.g_orgaos.include?(orgao) %>>
                   <span><%= orgao.descricao %></span>
                 </label>
@@ -426,10 +426,10 @@
     const federalFields = document.getElementById("federal_fields");
 
     function updateConvenioFields() {
-      const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.dataset.label || "");
-      const hasInss    = selected.some(l => l.includes("inss"));
-      const hasFederal = selected.some(l => l.includes("federal"));
-      const hasNonInss = selected.some(l => !l.includes("inss"));
+      const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.dataset.codigo || "");
+      const hasInss    = selected.includes("inss");
+      const hasFederal = selected.includes("federal");
+      const hasNonInss = selected.some(c => c !== "inss");
 
       admissaoField.style.display = hasNonInss ? "block" : "none";
       inssFields.style.display    = hasInss    ? "block" : "none";

@@ -62,7 +62,6 @@
               <th class="checkbox-col">
                 <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
               </th>
-              <th>Empresa</th>
               <th>Nome</th>
               <th>CPF</th>
               <th>Matrícula</th>
@@ -77,7 +76,6 @@
                 <td>
                   <input type="checkbox" class="e_cliente-checkbox" value="<%= e_cliente.id %>">
                 </td>
-                <td><%= e_cliente.e_empresa&.nome_fantasia %></td>
                 <td><%= e_cliente.nome_completo %></td>
                 <td><%= e_cliente.cpf_formatado %></td>
                 <td><%= e_cliente.matricula %></td>

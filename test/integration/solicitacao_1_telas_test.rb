@@ -11,11 +11,11 @@ class Solicitacao1TelasTest < ActionDispatch::IntegrationTest
   setup { sign_in admin }
 
   test 'olho do cliente abre a ficha (antes dava erro 500)' do
-    registro = cliente(g_orgaos: [orgao('Estado')], data_admissao: Date.new(1997, 4, 15))
+    registro = cliente(g_orgaos: [orgao(GOrgao::GOV_RO)], data_admissao: Date.new(1997, 4, 15))
     get e_cliente_path(registro)
     assert_response :success
     assert_includes response.body, '529.982.247-25'
-    assert_includes response.body, 'Estado'
+    assert_includes response.body, 'Gov. RO'
     assert_includes response.body, '15/04/1997'
   end
 
@@ -24,7 +24,7 @@ class Solicitacao1TelasTest < ActionDispatch::IntegrationTest
     post e_clientes_path, params: { e_cliente: {
       nome_completo: 'NOVO CLIENTE', cpf: '529.982.247-25', matricula: '123', telefone: '(69) 99999-8888',
       endereco: 'Rua A', numero: '10', bairro: 'Centro', complemento: 'Casa', endereco_g_cidade_id: pvh.id,
-      cep: '76800-000', g_orgao_ids: ['', orgao('Municipal').id]
+      cep: '76800-000', g_orgao_ids: ['', orgao.id]
     } }
     assert_redirected_to e_clientes_path
     registro = ECliente.find_by!(cpf: '52998224725')
@@ -42,6 +42,7 @@ class Solicitacao1TelasTest < ActionDispatch::IntegrationTest
     get e_clientes_path, params: { q: { nome_completo_or_cpf_cont: '529.982.247-25' } }
     assert_response :success
     assert_includes response.body, 'EDILSA TESTE'
+    assert_not_includes response.body, '<th>Empresa</th>'
   end
 
   test 'cidade de nascimento segue a UF e a de moradia acha sem acento' do
@@ -73,7 +74,7 @@ class Solicitacao1TelasTest < ActionDispatch::IntegrationTest
     get e_contratos_path
     assert_includes response.body, 'R$ 8.680,27'
     assert_includes response.body, 'Número da Proposta'
-    assert_includes response.body, 'Municipal'
+    assert_includes response.body, 'Pref. PVH'
 
     get root_path
     assert_includes response.body, 'R$ 8.680,27'

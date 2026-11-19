@@ -22,8 +22,9 @@ module SimpliGraph
     GCidade.find_or_create_by!(nome_fantasia: nome, g_estado: estado_da_cidade)
   end
 
-  def orgao(descricao = 'Municipal')
-    GOrgao.find_or_create_by!(descricao: descricao)
+  def orgao(codigo = 'pref_pvh')
+    Convenios::Atualizar.call unless GOrgao.exists?(codigo: codigo)
+    GOrgao.find_by!(codigo: codigo)
   end
 
   def admin

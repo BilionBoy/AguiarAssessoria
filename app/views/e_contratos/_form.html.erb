@@ -164,7 +164,7 @@
       </div>
       <div class="col-md-3">
         <%= f.input :g_orgao_id,
-            collection: GOrgao.order(:descricao),
+            collection: GOrgao.na_ordem,
             label_method: :descricao,
             value_method: :id,
             prompt: "Convênio...",
