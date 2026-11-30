@@ -108,31 +108,8 @@ ActiveRecord::Base.transaction do
   # Tipos de operação na lista e na ordem do escritório (GTipoOperacao::CATALOGO).
   TiposOperacao::Atualizar.call
 
-  # Bancos com maior atuacao em credito consignado (INSS, servidores publicos e privado).
-  upsert_record(GBanco, { codigo: '001' }, nome_fantasia: 'Banco do Brasil')
-  upsert_record(GBanco, { codigo: '033' }, nome_fantasia: 'Santander')
-  upsert_record(GBanco, { codigo: '104' }, nome_fantasia: 'Caixa Economica Federal')
-  upsert_record(GBanco, { codigo: '237' }, nome_fantasia: 'Bradesco')
-  upsert_record(GBanco, { codigo: '341' }, nome_fantasia: 'Itau')
-  upsert_record(GBanco, { codigo: '623' }, nome_fantasia: 'Banco Pan')
-  upsert_record(GBanco, { codigo: '626' }, nome_fantasia: 'C6 Bank')
-  upsert_record(GBanco, { codigo: '041' }, nome_fantasia: 'Banrisul')
-  upsert_record(GBanco, { codigo: '318' }, nome_fantasia: 'Banco BMG')
-  upsert_record(GBanco, { codigo: '422' }, nome_fantasia: 'Banco Safra')
-  upsert_record(GBanco, { codigo: '707' }, nome_fantasia: 'Banco Daycoval')
-  upsert_record(GBanco, { codigo: '389' }, nome_fantasia: 'Banco Mercantil do Brasil')
-  upsert_record(GBanco, { codigo: '069' }, nome_fantasia: 'Banco Crefisa')
-  upsert_record(GBanco, { codigo: '096' }, nome_fantasia: 'Banco Bonsucesso Consignado')
-  upsert_record(GBanco, { codigo: '121' }, nome_fantasia: 'Banco Agibank')
-  upsert_record(GBanco, { codigo: '169' }, nome_fantasia: 'Banco Olé Consignado')
-  upsert_record(GBanco, { codigo: '329' }, nome_fantasia: 'Banco Original')
-  upsert_record(GBanco, { codigo: '077' }, nome_fantasia: 'Banco Inter')
-  upsert_record(GBanco, { codigo: '212' }, nome_fantasia: 'Banco Master')
-  upsert_record(GBanco, { codigo: '243' }, nome_fantasia: 'Banco Master (Multiplo)')
-  upsert_record(GBanco, { codigo: '935' }, nome_fantasia: 'Facta Financeira')
-  upsert_record(GBanco, { codigo: '756' }, nome_fantasia: 'Sicoob')
-  upsert_record(GBanco, { codigo: '748' }, nome_fantasia: 'Sicredi')
-  upsert_record(GBanco, { codigo: '290' }, nome_fantasia: 'PagBank')
+  # Bancos na lista do escritório (GBanco::CATALOGO).
+  Bancos::Atualizar.call
 
   # Empresa base = Aguiar Assessoria Empresarial (correspondente bancario, Porto Velho/RO).
   empresa = upsert_record(

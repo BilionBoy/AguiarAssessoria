@@ -204,7 +204,7 @@
       </div>
       <div class="col-md-6">
         <%= f.input :g_banco_id,
-            collection: GBanco.all.order(:nome_fantasia),
+            collection: GBanco.na_ordem,
             label_method: :nome_fantasia,
             value_method: :id,
             prompt: "Banco...",
