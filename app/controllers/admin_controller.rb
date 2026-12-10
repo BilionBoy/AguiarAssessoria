@@ -3,6 +3,10 @@ class AdminController < ApplicationController
     # Total de clientes
     @clientes = current_user.e_empresa.e_clientes.count
 
+    # Quantidade e valor total dos contratos
+    @total_contratos = current_user.e_empresa.e_contratos.count
+    @valor_total_contratos = current_user.e_empresa.e_contratos.sum(:valor_total)
+
     # Contratos do mês atual
     mes_atual = Date.current.beginning_of_month..Date.current.end_of_month
 

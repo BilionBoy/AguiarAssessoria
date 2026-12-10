@@ -27,7 +27,8 @@ class GBanco < ApplicationRecord
     %w[756 Sicoob],
     %w[748 Sicredi],
     %w[290 PagBank],
-    [nil, 'Quero Mais +']
+    %w[335 Digio],
+    [nil, 'Quero Mais +'], [nil, 'Amigoz']
   ].freeze
 
   scope :na_ordem, -> { order(:nome_fantasia) }

@@ -18,6 +18,24 @@
       <div class="stat-card primary">
         <div class="stat-icon-value">
           <div class="stat-icon primary">
+            <i data-lucide="file-text" style="width: 24px; height: 24px;"></i>
+          </div>
+          <div class="stat-value"><%= @total_contratos %></div>
+        </div>
+        <div class="stat-label">Quantidade de Contratos</div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-icon-value">
+          <div class="stat-icon success">
+            <i data-lucide="wallet" style="width: 24px; height: 24px;"></i>
+          </div>
+          <div class="stat-value"><%= moeda(@valor_total_contratos) %></div>
+        </div>
+        <div class="stat-label">Valor Total dos Contratos</div>
+      </div>
+      <div class="stat-card primary">
+        <div class="stat-icon-value">
+          <div class="stat-icon primary">
             <i data-lucide="users" style="width: 24px; height: 24px;"></i>
           </div>
           <div class="stat-value"><%= @clientes %></div>

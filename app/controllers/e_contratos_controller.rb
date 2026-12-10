@@ -7,7 +7,7 @@ class EContratosController < ApplicationController
 
   def index
     @q = EContrato.ransack(params[:q])
-    @pagy, @e_contratos = pagy(@q.result)
+    @pagy, @e_contratos = pagy(@q.result.recentes_primeiro)
   end
 
   def new
@@ -70,7 +70,7 @@ class EContratosController < ApplicationController
     permitted_attributes = EContrato.column_names.reject do |col|
       %w[deleted_at created_by updated_by user_id e_empresa_id].include?(col)
     end
-    params.require(:e_contrato).permit(permitted_attributes.map(&:to_sym))
+    params.require(:e_contrato).permit(*permitted_attributes.map(&:to_sym), :capa_proposta)
   end
 
   def handle_not_found

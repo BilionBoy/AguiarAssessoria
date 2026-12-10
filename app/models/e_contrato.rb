@@ -12,7 +12,11 @@ class EContrato < ApplicationRecord
   belongs_to :g_orgao
   belongs_to :user, class_name: 'User', foreign_key: 'user_id'
 
+  has_one_attached :capa_proposta
+
   valor_monetario :valor_total, :valor_parcela, :valor_comissao
+
+  scope :recentes_primeiro, -> { order(created_at: :desc, id: :desc) }
 
   validates :quantidade_parcelas, presence: true, numericality: { only_integer: true, greater_than: 0 }
   validates :numero_contrato,     presence: true

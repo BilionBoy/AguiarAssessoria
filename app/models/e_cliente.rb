@@ -25,6 +25,8 @@ class ECliente < ApplicationRecord
 
   valor_monetario :ultima_margem
 
+  scope :em_ordem_alfabetica, -> { order(:nome_completo, :id) }
+
   before_validation :set_status_padrao, on: :create
   before_validation :normalizar_documentos
 

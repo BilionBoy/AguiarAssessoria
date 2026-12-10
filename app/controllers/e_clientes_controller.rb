@@ -7,7 +7,7 @@ class EClientesController < ApplicationController
 
   def index
     @q = current_user.e_empresa.e_clientes.ransack(filtros_da_busca)
-    @pagy, @e_clientes = pagy(@q.result)
+    @pagy, @e_clientes = pagy(@q.result.em_ordem_alfabetica)
   end
 
   def new

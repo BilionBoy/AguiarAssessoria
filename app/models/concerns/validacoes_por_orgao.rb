@@ -12,12 +12,7 @@ module ValidacoesPorOrgao
 
   def validacoes_por_orgao
     codigos = g_orgaos.map(&:codigo)
-    validar_gov_ro! if codigos.include?(GOrgao::GOV_RO)
     validar_inss! if codigos.include?(GOrgao::INSS)
-  end
-
-  def validar_gov_ro!
-    errors.add(:data_admissao, :blank) if data_admissao.blank?
   end
 
   def validar_inss!

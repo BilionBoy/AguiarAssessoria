@@ -41,6 +41,16 @@
         <div class="info-item observacao"><strong><%= @e_contrato.observacao.presence || "-" %></strong></div>
       </div>
       <div class="info-section">
+        <h5 class="section-title">Capa da Proposta</h5>
+        <div class="info-item">
+          <% if @e_contrato.capa_proposta.attached? %>
+            <strong><%= link_to @e_contrato.capa_proposta.filename.to_s, rails_blob_path(@e_contrato.capa_proposta, disposition: "inline"), target: "_blank", rel: "noopener" %></strong>
+          <% else %>
+            <strong>-</strong>
+          <% end %>
+        </div>
+      </div>
+      <div class="info-section">
         <h5 class="section-title">Datas e Responsável</h5>
         <div class="info-grid">
           <div class="info-item"><span>Data de Pagamento</span><strong><%= data_br(@e_contrato.data_pagamento) %></strong></div>

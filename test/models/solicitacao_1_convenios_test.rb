@@ -48,8 +48,7 @@ class Solicitacao1ConveniosTest < ActiveSupport::TestCase
     gov = orgao(GOrgao::GOV_RO)
     gov.update!(descricao: 'Governo de Rondônia')
     sem_admissao = ECliente.new(e_empresa: empresa, nome_completo: 'X', cpf: CPF_VALIDO, g_orgaos: [gov])
-    assert_not sem_admissao.valid?
-    assert sem_admissao.errors.added?(:data_admissao, :blank)
+    assert sem_admissao.valid?, sem_admissao.errors.full_messages.to_sentence
 
     inss = ECliente.new(e_empresa: empresa, nome_completo: 'Y', cpf: CPF_VALIDO, g_orgaos: [orgao(GOrgao::INSS)])
     assert_not inss.valid?
