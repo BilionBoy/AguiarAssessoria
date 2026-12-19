@@ -1,0 +1,73 @@
+<div class="modern-dashboard">
+  <%= render 'cabecalho', titulo: current_user.operador? ? 'Todas' : 'Minhas solicitações' %>
+  <div class="content-fluid">
+    <div class="central">
+      <%= render 'shared/notice' %>
+      <div class="central-cabeca">
+        <div>
+          <h2><%= current_user.operador? ? 'Solicitações' : 'Minhas solicitações' %></h2>
+          <p><%= current_user.operador? ? 'Todos os pedidos de simulação e digitação.' : 'Seus pedidos de simulação e digitação e o que o escritório respondeu.' %></p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <% if current_user.operador? %><%= link_to fila_e_solicitacoes_path, class: 'btn-azul' do %><i class="bi bi-list-ol"></i> Fila<% end %><% end %>
+          <%= link_to new_e_solicitacao_path, class: 'btn-ficha-salvar' do %><i class="bi bi-plus-lg"></i> Nova solicitação<% end %>
+        </div>
+      </div>
+
+      <%= turbo_frame_tag 'lista-pedidos', class: 'd-block', data: { turbo: false, lista: '1', atualiza: request.fullpath } do %>
+      <% if @correcoes.any? %>
+        <div class="aviso-vermelho">
+          <strong><i class="bi bi-exclamation-triangle-fill"></i> <%= @correcoes.size %> correção(ões) esperando você:</strong>
+          <% @correcoes.each do |p| %>
+            <%= link_to "##{p.e_solicitacao.numero} #{nome_curto(p.e_solicitacao.e_cliente)} (#{p.motivo_nome})", e_solicitacao_path(p.e_solicitacao), style: 'color:#991b1b; text-decoration: underline; margin-left: 8px' %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% end %>
+
+      <%= form_with url: e_solicitacoes_path, method: :get, local: true, html: { class: 'd-flex gap-2 flex-wrap align-items-center mb-3' } do %>
+        <div class="abas">
+          <% { 'abertas' => 'Em aberto', 'encerradas' => 'Encerradas', 'todas' => 'Todas' }.each do |codigo, nome| %>
+            <%= link_to nome, e_solicitacoes_path(request.query_parameters.merge(status: codigo, page: nil)), class: (@filtro == codigo ? 'ativa' : nil) %>
+          <% end %>
+        </div>
+        <%= hidden_field_tag :status, @filtro %>
+        <%= select_tag :tipo, options_for_select(ESolicitacao::TIPOS.invert, params[:tipo]), include_blank: 'Simulação e digitação', class: 'form-select', style: 'max-width: 210px' %>
+        <% if current_user.operador? %>
+          <%= select_tag :vendedor_id, options_from_collection_for_select(User.where(e_empresa_id: current_user.e_empresa_id).order(:nome_completo), :id, :nome_completo, params[:vendedor_id]), include_blank: 'Todos os vendedores', class: 'form-select', style: 'max-width: 230px' %>
+        <% end %>
+        <%= text_field_tag :busca, params[:busca], class: 'form-control', placeholder: 'Nome ou CPF', style: 'max-width: 220px' %>
+        <button class="btn-azul btn-pequeno"><i class="bi bi-search"></i> Filtrar</button>
+      <% end %>
+
+      <%= turbo_frame_tag 'lista-pedidos-tabela', class: 'd-block', data: { turbo: false, lista: '1', atualiza: request.fullpath } do %>
+      <div class="fila-grupo">
+        <% if @solicitacoes.any? %>
+          <div class="table-responsive">
+            <table class="pedidos">
+              <thead><tr><th>#</th><th>Cliente</th><th>Tipo</th><th>Convênio</th><% if current_user.operador? %><th>Vendedor</th><% end %><th>Status</th><th>Quando</th></tr></thead>
+              <tbody>
+                <% @solicitacoes.each do |s| %>
+                  <tr class="clicavel js-linha" data-href="<%= e_solicitacao_path(s) %>">
+                    <td class="fraco">#<%= s.numero %></td>
+                    <td><strong><%= s.e_cliente.nome_completo %></strong><% if s.presencial? %> <span class="selo selo-presencial">PRESENCIAL</span><% end %></td>
+                    <td><%= s.tipo_nome %></td>
+                    <td><%= s.g_orgao&.descricao %></td>
+                    <% if current_user.operador? %><td><%= s.vendedor.primeiro_nome %></td><% end %>
+                    <td><%= selo_status(s.status, s.status_nome) %><% if s.operador && s.aberta? %><div class="fraco"><%= s.operador.primeiro_nome %></div><% end %></td>
+                    <td class="fraco"><%= ha_quanto(s.created_at) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <div class="fila-vazia">Nenhum pedido aqui. <%= link_to 'Fazer uma nova solicitação', new_e_solicitacao_path %>.</div>
+        <% end %>
+      </div>
+      <% end %>
+      <% if @pagy.pages > 1 %><div class="pagination-wrapper-fluid"><%== pagy_bootstrap_nav(@pagy) %></div><% end %>
+    </div>
+  </div>
+</div>

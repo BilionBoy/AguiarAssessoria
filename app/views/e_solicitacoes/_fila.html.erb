@@ -1,0 +1,56 @@
+<% livres = fila.select(&:livre?)
+   grupos = [[1, 'Prioridade 1 · Cliente presencial', 'p1'], [2, 'Prioridade 2 · Digitação', 'p2'], [3, 'Prioridade 3 · Simulação', 'p3']]
+   minhas = fila.select { |s| s.operador_id == current_user.id }
+   outros = fila.select { |s| s.operador_id.present? && s.operador_id != current_user.id }
+   aguardando_vendedor = fila.select { |s| s.status == 'aguardando_correcao' } %>
+<% grupos.each do |prioridade, titulo, classe| %>
+  <% itens = livres.select { |s| s.prioridade == prioridade } %>
+  <div class="fila-grupo <%= classe %>">
+    <div class="fila-grupo-titulo"><span><%= titulo %></span><span class="qtd"><%= itens.size %></span></div>
+    <% if itens.empty? %>
+      <div class="fila-vazia">Nada aguardando.</div>
+    <% end %>
+    <% itens.each do |s| %>
+      <div class="fila-item">
+        <div>
+          <div class="nome"><%= link_to s.e_cliente.nome_completo, e_solicitacao_path(s), style: 'color:inherit' %></div>
+          <div class="info">#<%= s.numero %> · <%= s.tipo_nome %> · <%= s.g_orgao&.descricao %>
+            <% if s.digitacao? %> · <%= pluralize(s.operacoes.size, 'operação', plural: 'operações') %><% end %>
+            · <%= s.vendedor.primeiro_nome %> · <%= ha_quanto(s.entrou_na_fila_em) %></div>
+        </div>
+        <div class="acoes">
+          <%= link_to 'Ver', e_solicitacao_path(s), class: 'btn-claro btn-pequeno' %>
+          <%= button_to assumir_e_solicitacao_path(s), method: :patch, class: 'btn-ficha-salvar btn-pequeno', form: { style: 'display:inline' } do %>Assumir<% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+<div class="fila-grupo">
+  <div class="fila-grupo-titulo"><span>Em atendimento comigo</span><span class="qtd"><%= minhas.size %></span></div>
+  <% if minhas.empty? %><div class="fila-vazia">Você não está com nenhum pedido.</div><% end %>
+  <% minhas.each do |s| %>
+    <div class="fila-item">
+      <div>
+        <div class="nome"><%= link_to s.e_cliente.nome_completo, e_solicitacao_path(s), style: 'color:inherit' %>
+          <% if s.status == 'aguardando_correcao' %> <%= selo_status(s.status, 'Esperando o vendedor') %><% end %>
+          <% if s.status == 'em_atendimento' && s.pendencias.any? { |p| !p.aberta? } %> <%= selo_status('respondida', 'Corrigida') %><% end %></div>
+        <div class="info">#<%= s.numero %> · <%= s.tipo_nome %> · <%= s.g_orgao&.descricao %> · assumido <%= ha_quanto(s.assumida_em) %></div>
+      </div>
+      <div class="acoes"><%= link_to 'Continuar', e_solicitacao_path(s), class: 'btn-azul btn-pequeno' %></div>
+    </div>
+  <% end %>
+</div>
+<% if outros.any? || aguardando_vendedor.any? %>
+  <div class="fila-grupo">
+    <div class="fila-grupo-titulo"><span>Com outros operadores</span><span class="qtd"><%= outros.size %></span></div>
+    <% outros.each do |s| %>
+      <div class="fila-item">
+        <div>
+          <div class="nome"><%= link_to s.e_cliente.nome_completo, e_solicitacao_path(s), style: 'color:inherit' %></div>
+          <div class="info">#<%= s.numero %> · <%= s.tipo_nome %> · com <%= s.operador.primeiro_nome %> <%= ha_quanto(s.assumida_em) %> · <%= s.status_nome %></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,46 @@
+<% pendencias = s.pendencias.includes(:e_operacao, :solicitada_por, :respondida_por).order(:created_at) %>
+<% pode_pedir = atende && (s.status == 'em_atendimento' || s.digitada?) %>
+<% if pendencias.any? || pode_pedir %>
+  <div class="ficha-secao">
+    <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-exclamation-triangle"></i></span> Correções</div>
+    <% pendencias.each do |p| %>
+      <div class="cartao" style="<%= 'border-color:#fecaca' if p.aberta? %>">
+        <div class="cartao-titulo">
+          <span><%= p.motivo_nome %><% if p.e_operacao %> · operação <%= s.operacoes.index(p.e_operacao).to_i + 1 %><% end %><% if p.e_contrato %> · proposta <%= p.e_contrato.numero_contrato %><% end %></span>
+          <%= if p.aberta? then selo_status('aguardando_correcao', 'Aguardando vendedor') elsif p.status == 'cancelada' then selo_status('cancelada', 'Cancelada') else selo_status('respondida', 'Corrigida') end %>
+        </div>
+        <% if p.detalhe.present? %><div class="linha"><%= p.detalhe %></div><% end %>
+        <div class="dica">Pedida por <%= p.solicitada_por.primeiro_nome %> em <%= l(p.created_at, format: '%d/%m %H:%M') %></div>
+        <% if p.respondida_em %>
+          <div class="aviso-verde mt-2 mb-0"><strong><%= p.respondida_por&.primeiro_nome %>:</strong> <%= p.retorno.presence || 'documento enviado' %>
+            <% p.anexos.each do |a| %> · <%= link_to a.filename, rails_blob_path(a, disposition: 'inline'), target: '_blank' %><% end %></div>
+        <% elsif p.aberta? && (s.vendedor_id == current_user.id || current_user.admin?) %>
+          <%= form_with url: responder_e_pendencia_path(p), method: :patch, local: true, data: { turbo: true }, multipart: true, scope: :correcao, class: 'mt-3' do |c| %>
+            <div class="row g-2">
+              <div class="col-md-7"><%= c.text_field :retorno, class: 'form-control', placeholder: 'O que foi corrigido' %></div>
+              <div class="col-md-5"><%= c.file_field :anexos, multiple: true, class: 'form-control', accept: 'image/*,application/pdf' %></div>
+            </div>
+            <button class="btn-ficha-salvar mt-2"><i class="bi bi-send-check"></i> Enviar correção</button>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <% if pode_pedir %>
+      <details>
+        <summary class="btn-claro">Solicitar correção ao vendedor</summary>
+        <%= form_with url: e_solicitacao_e_pendencias_path(s), method: :post, local: true, data: { turbo: true }, scope: :pendencia, class: 'mt-3' do |c| %>
+          <div class="row g-3">
+            <div class="col-md-4"><label>Motivo *</label><%= c.select :motivo, EPendencia::MOTIVOS.invert, {}, class: 'form-select' %></div>
+            <% if s.digitacao? %>
+              <div class="col-md-4"><label>Operação</label>
+                <%= c.select :e_operacao_id, s.operacoes.each_with_index.map { |op, i| ["Operação #{i + 1} · #{op.g_banco&.nome_fantasia}", op.id] },
+                      { include_blank: 'O pedido todo' }, class: 'form-select' %></div>
+            <% end %>
+            <div class="col-12"><label>Detalhe</label><%= c.text_field :detalhe, class: 'form-control', placeholder: 'Ex.: enviar nova foto da identificação' %></div>
+          </div>
+          <button class="btn-azul mt-3"><i class="bi bi-arrow-return-left"></i> Pedir correção</button>
+        <% end %>
+      </details>
+    <% end %>
+  </div>
+<% end %>

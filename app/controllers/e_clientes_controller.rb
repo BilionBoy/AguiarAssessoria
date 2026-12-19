@@ -29,7 +29,7 @@ class EClientesController < ApplicationController
 
   def update
     if @e_cliente.update(e_cliente_params)
-      redirect_to e_clientes_path, notice: t('messages.updated_successfully'), status: :see_other
+      redirect_to (current_user.operador? ? e_clientes_path : e_solicitacoes_path), notice: t('messages.updated_successfully'), status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end
@@ -46,9 +46,10 @@ class EClientesController < ApplicationController
   private
 
   def e_cliente_params
-    scalar_cols = ECliente.column_names.reject do |col|
-      %w[deleted_at created_by updated_by].include?(col)
-    end
+    # Nunca por formulário: chaves e controle. Vendedor também não troca CPF nem status do cliente.
+    bloqueadas = %w[id e_empresa_id created_at updated_at deleted_at created_by updated_by]
+    bloqueadas += %w[cpf g_status_cliente_id] unless current_user.operador?
+    scalar_cols = ECliente.column_names - bloqueadas
 
     params.require(:e_cliente).permit(
       scalar_cols.map(&:to_sym),
@@ -69,8 +70,15 @@ class EClientesController < ApplicationController
   end
 
   def set_e_cliente
-    @e_cliente = current_user.e_empresa.e_clientes.find_by(id: params[:id])
-    redirect_to e_clientes_path, alert: t('messages.not_found') unless @e_cliente
+    escopo = current_user.e_empresa.e_clientes
+    escopo = escopo.where(id: ESolicitacao.do_vendedor(current_user).select(:e_cliente_id)) unless current_user.operador?
+    @e_cliente = escopo.find_by(id: params[:id])
+    redirect_to (current_user.operador? ? e_clientes_path : e_solicitacoes_path), alert: t('messages.not_found') unless @e_cliente
+  end
+
+  # Vendedor completa o cadastro dos clientes que ele atende (Dossiê OP-02); lista e exclusão são da operação.
+  def acesso_de_vendedor?
+    %w[show edit update].include?(action_name)
   end
 
   def handle_not_found

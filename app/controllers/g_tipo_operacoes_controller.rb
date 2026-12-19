@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class GTipoOperacoesController < ApplicationController
+  before_action :somente_gestao
   before_action :set_g_tipo_operacao, only: %i[show edit update destroy]
 
   rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found

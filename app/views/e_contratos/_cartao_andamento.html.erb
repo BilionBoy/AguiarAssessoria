@@ -1,0 +1,31 @@
+<%# Um cartão por proposta; o "Salvar" troca só este cartão (Turbo), sem recarregar a lista. %>
+<%= turbo_frame_tag dom_id(c, :andamento), class: 'd-block', data: { turbo: false } do %>
+<% parada = Contratos::Acompanhamento.parada?(c) %>
+<div class="cartao" style="<%= 'border-color:#fca5a5' if parada %>">
+  <% if mensagem %><div class="<%= erro ? 'aviso-vermelho' : 'aviso-verde' %> mb-2"><%= mensagem %></div><% end %>
+  <div class="cartao-titulo">
+    <span><%= c.e_cliente.nome_completo %> · <%= c.g_banco&.nome_fantasia %></span>
+    <span class="d-flex gap-2 align-items-center">
+      <% if parada %><span class="selo selo-aguardando_correcao">Parada há <%= ((Time.current - (c.status_atualizado_em || c.updated_at)) / 1.day).floor %> dias</span><% end %>
+      <%= selo_contrato(c) %>
+    </span>
+  </div>
+  <div class="linha">
+    Proposta <strong><%= c.numero_contrato %></strong>
+    <button type="button" class="btn-claro btn-pequeno js-copiar" data-texto="<%= c.numero_contrato %>">copiar</button>
+    · <%= c.g_orgao&.descricao %> · <%= c.g_tipo_operacao&.descricao %> · <%= moeda(c.valor_total) %> · <%= c.quantidade_parcelas %>x <%= moeda(c.valor_parcela) %>
+  </div>
+  <div class="dica">Corretor: <%= c.user&.primeiro_nome %><% if c.digitador %> · digitado por <%= c.digitador.primeiro_nome %><% end %>
+    · última atualização <%= ha_quanto(c.status_atualizado_em || c.updated_at) %><% if c.status_atualizado_por %> (<%= c.status_atualizado_por.primeiro_nome %>)<% end %>
+    · <%= link_to 'abrir contrato', e_contrato_path(c) %></div>
+  <%= form_with url: atualizar_status_e_contrato_path(c, request.query_parameters.except('page')), method: :patch, local: true, data: { turbo: true }, scope: :atualizacao, class: 'row g-2 align-items-end mt-2' do |a| %>
+    <div class="col-md-3"><label class="rotulo" style="font-size:11px;font-weight:700;text-transform:uppercase">Novo status</label>
+      <%= a.collection_select :g_status_contrato_id, GStatusContrato.na_ordem, :id, :descricao, { selected: c.g_status_contrato_id }, class: 'form-select form-select-sm' %></div>
+    <div class="col-md-3"><label class="rotulo" style="font-size:11px;font-weight:700;text-transform:uppercase">Data efetiva do pagamento</label>
+      <%= a.date_field :data_pagamento, value: c.data_pagamento, class: 'form-control form-control-sm' %></div>
+    <div class="col-md-3"><label class="rotulo" style="font-size:11px;font-weight:700;text-transform:uppercase">Comissão (se souber)</label>
+      <%= a.text_field :valor_comissao, value: valor_no_campo(c.valor_comissao), class: 'form-control form-control-sm js-moeda' %></div>
+    <div class="col-md-3"><button class="btn-azul btn-pequeno"><i class="bi bi-check2"></i> Salvar</button></div>
+  <% end %>
+</div>
+<% end %>

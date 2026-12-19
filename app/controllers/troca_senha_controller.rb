@@ -7,6 +7,7 @@ class TrocaSenhaController < ApplicationController
   layout 'devise_application'
   skip_before_action :set_layout_by_controller
   skip_before_action :exigir_troca_de_senha
+  skip_before_action :somente_operador
 
   def edit
     @user = current_user

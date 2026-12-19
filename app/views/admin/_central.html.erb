@@ -1,0 +1,29 @@
+<% p = @painel %>
+<div class="ficha" style="margin-bottom: 24px;">
+  <div class="ficha-topo">
+    <div class="topo-linha">
+      <div><h1>Central de solicitações</h1><p>Pedidos de simulação e digitação em um lugar só.</p></div>
+      <div class="d-flex gap-2 flex-wrap">
+        <%= link_to new_e_solicitacao_path, class: 'btn-ficha-salvar' do %><i class="bi bi-plus-lg"></i> Nova solicitação<% end %>
+        <%= link_to fila_e_solicitacoes_path, class: 'btn-claro' do %><i class="bi bi-list-ol"></i> Fila<% end %>
+      </div>
+    </div>
+  </div>
+  <div class="ficha-secao">
+    <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-inboxes"></i></span> Resumo operacional</div>
+    <div class="contadores">
+      <%= link_to fila_e_solicitacoes_path, class: "contador #{'destaque' if p[:presenciais].positive?}" do %><div class="n"><%= p[:presenciais] %></div><div class="t">Presenciais</div><% end %>
+      <%= link_to fila_e_solicitacoes_path, class: 'contador' do %><div class="n"><%= p[:digitacoes] %></div><div class="t">Digitações</div><% end %>
+      <%= link_to fila_e_solicitacoes_path, class: 'contador' do %><div class="n"><%= p[:simulacoes] %></div><div class="t">Simulações</div><% end %>
+      <%= link_to fila_e_solicitacoes_path, class: 'contador' do %><div class="n"><%= p[:minhas_tarefas] %></div><div class="t">Minhas tarefas</div><% end %>
+    </div>
+  </div>
+  <div class="ficha-secao">
+    <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-exclamation-triangle"></i></span> Pendências</div>
+    <div class="contadores">
+      <%= link_to e_solicitacoes_path, class: "contador #{'destaque' if p[:correcoes].positive?}" do %><div class="n"><%= p[:correcoes] %></div><div class="t">Correções com o vendedor</div><% end %>
+      <%= link_to andamento_e_contratos_path, class: 'contador' do %><div class="n"><%= p[:contratos_andamento] %></div><div class="t">Contratos em andamento</div><% end %>
+      <%= link_to andamento_e_contratos_path, class: "contador #{'destaque' if p[:contratos_parados].positive?}" do %><div class="n"><%= p[:contratos_parados] %></div><div class="t">Parados há <%= Contratos::Acompanhamento::PARADA_EM_DIAS %>+ dias</div><% end %>
+    </div>
+  </div>
+</div>

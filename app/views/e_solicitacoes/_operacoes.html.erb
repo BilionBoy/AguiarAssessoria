@@ -1,0 +1,38 @@
+<div class="ficha-secao">
+  <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-list-check"></i></span> Operações (<%= s.operacoes.size %>)</div>
+  <% s.operacoes.each_with_index do |op, i| %>
+    <div class="cartao">
+      <div class="cartao-titulo">
+        <span>Operação <%= i + 1 %> · <%= op.g_tipo_operacao&.descricao %></span>
+        <%= selo_status(op.status, op.status_nome) %>
+      </div>
+      <div class="linha"><%= op.resumo %><% if op.produto.present? %> · <%= op.produto %><% end %></div>
+      <% if op.observacao.present? %><div class="dica"><%= op.observacao %></div><% end %>
+      <% if op.e_contrato %>
+        <div class="mt-2 d-flex gap-2 align-items-center flex-wrap">
+          <span class="dica">Proposta <strong><%= op.e_contrato.numero_contrato %></strong></span> <%= selo_contrato(op.e_contrato) %>
+          <% if current_user.operador? %><%= link_to 'Ver contrato', e_contrato_path(op.e_contrato), class: 'btn-claro btn-pequeno' %><% end %>
+        </div>
+      <% elsif atende && s.status == 'em_atendimento' && op.status == 'aguardando' %>
+        <details class="mt-2" <%= 'open' if params[:digitar].to_s == op.id.to_s %>>
+          <summary class="btn-azul btn-pequeno">Digitar proposta</summary>
+          <%= form_with url: digitar_e_operacao_path(op), method: :patch, local: true, data: { turbo: true }, multipart: true, scope: :digitacao, class: 'mt-3' do |d| %>
+            <div class="row g-3">
+              <div class="col-md-4"><label>Número da proposta *</label><%= d.text_field :numero_contrato, class: 'form-control', required: true %></div>
+              <div class="col-md-4"><label>Status</label>
+                <%= d.collection_select :g_status_contrato_id, GStatusContrato.na_ordem, :id, :descricao,
+                      { selected: GStatusContrato.find_by(codigo: 'em_analise')&.id }, class: 'form-select' %></div>
+              <div class="col-md-4"><label>Data da digitação</label><%= d.date_field :data_digitacao, value: Date.current, class: 'form-control' %></div>
+              <div class="col-md-3"><label>Prazo</label><%= d.number_field :quantidade_parcelas, value: op.prazo, class: 'form-control', min: 1, required: true %></div>
+              <div class="col-md-3"><label>Parcela</label><%= d.text_field :valor_parcela, value: valor_no_campo(op.valor_parcela), class: 'form-control js-moeda', required: true %></div>
+              <div class="col-md-3"><label>Valor liberado</label><%= d.text_field :valor_total, value: valor_no_campo(op.valor_liberado), class: 'form-control js-moeda', required: true %></div>
+              <div class="col-md-3"><label>Comissão (se souber)</label><%= d.text_field :valor_comissao, class: 'form-control js-moeda' %></div>
+              <div class="col-md-6"><label>Capa da proposta</label><%= d.file_field :capa_proposta, class: 'form-control', accept: 'image/*,application/pdf' %></div>
+            </div>
+            <div class="mt-3"><button class="btn-ficha-salvar"><i class="bi bi-check2-circle"></i> Registrar proposta</button></div>
+          <% end %>
+        </details>
+      <% end %>
+    </div>
+  <% end %>
+</div>

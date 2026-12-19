@@ -100,6 +100,10 @@
               <i data-lucide="download"></i>
               Exportar
             </button>
+            <%= link_to andamento_e_contratos_path, class: "btn btn-export" do %>
+              <i data-lucide="activity"></i>
+              Em andamento
+            <% end %>
             <%= link_to new_e_contrato_path, class: "btn btn-new" do %>
               <i data-lucide="plus"></i>
               Novo <%= t("activerecord.models.#{EContrato.model_name.i18n_key}.one") %>

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class EMetasController < ApplicationController
+  before_action :somente_gestao
   before_action :set_e_meta, only: %i[show edit update destroy]
   before_action :load_form_data, only: %i[index]
 

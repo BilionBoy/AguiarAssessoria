@@ -14,6 +14,7 @@
         <% sidebar_items = [
           { path: root_path,                    icon: 'bi-house-fill me-2 fs-5',              label: 'Home' },
           { path: e_clientes_path,              icon: 'bi-person-badge-fill me-2 fs-5',       label: 'Clientes' },
+          { path: fila_e_solicitacoes_path, icon: 'bi-inboxes-fill me-2 fs-5', label: 'Solicitações', badge: 'js-badge-fila' },
           { path: e_contratos_path,             icon: 'bi-file-earmark-text-fill me-2 fs-5',  label: 'Contratos' },
           { path: e_empresas_path,              icon: 'bi-buildings me-2 fs-5',               label: 'Empresas' },
           { path: e_metas_path,                 icon: 'bi-bullseye me-2 fs-5',                label: 'Metas' },
@@ -45,7 +46,7 @@
             <li class="nav-item nav-item-submenu">
               <a href="#" class="nav-link custom-link">
                 <i class="<%= item[:icon] %>"></i>
-                <span><%= item[:label] %></span>
+                <span><%= item[:label] %></span><% if item[:badge] %><span class="badge-menu <%= item[:badge] %>"></span><% end %>
               </a>
               <ul class="nav nav-group-sub collapse" style="flex-direction: column;">
                 <% item[:submenu].each do |sub| %>
@@ -62,7 +63,7 @@
             <li class="nav-item">
               <%= link_to item[:path], class: "nav-link custom-link" do %>
                 <i class="<%= item[:icon] %>"></i>
-                <span><%= item[:label] %></span>
+                <span><%= item[:label] %></span><% if item[:badge] %><span class="badge-menu <%= item[:badge] %>"></span><% end %>
               <% end %>
             </li>
           <% end %>

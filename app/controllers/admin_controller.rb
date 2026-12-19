@@ -3,22 +3,16 @@ class AdminController < ApplicationController
     # Total de clientes
     @clientes = current_user.e_empresa.e_clientes.count
 
-    # Quantidade e valor total dos contratos
-    @total_contratos = current_user.e_empresa.e_contratos.count
-    @valor_total_contratos = current_user.e_empresa.e_contratos.sum(:valor_total)
+    @painel = Solicitacoes::Painel.call(current_user)
+
+    # Produção = contratos pagos; proposta em andamento fica à parte (Dossiê OP-10)
+    @total_contratos = current_user.e_empresa.e_contratos.pagos.count
+    @valor_total_contratos = current_user.e_empresa.e_contratos.pagos.sum(:valor_total)
 
     # Contratos do mês atual
     mes_atual = Date.current.beginning_of_month..Date.current.end_of_month
 
-    # Contratos pendentes (status que não seja "Aprovado" ou similar)
-    status_pendente = GStatusContrato.where('descricao ILIKE ?', '%pendente%').first
-    status_analise = GStatusContrato.where('descricao ILIKE ?',
-                                           '%análise%').or(GStatusContrato.where('descricao ILIKE ?',
-                                                                                 '%analise%')).first
-
-    @contratos_pendentes = current_user.e_empresa.e_contratos
-                                       .where(g_status_contrato_id: [status_pendente&.id, status_analise&.id].compact)
-                                       .count
+    @contratos_pendentes = @painel[:contratos_andamento]
 
     # Comissões do mês
     @comissoes_mes = current_user.e_empresa.e_contratos

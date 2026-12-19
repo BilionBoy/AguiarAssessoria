@@ -1,0 +1,14 @@
+<div class="bloco-repetivel js-oferta">
+  <button type="button" class="remover js-remover">remover</button>
+  <div class="row g-3">
+    <div class="col-md-4"><label>Banco</label>
+      <%= select_tag "resposta[ofertas][#{indice}][g_banco_id]", options_from_collection_for_select(GBanco.na_ordem, :id, :nome_fantasia), include_blank: 'Escolha...', class: 'form-select' %></div>
+    <div class="col-md-4"><label>Operação</label>
+      <%= select_tag "resposta[ofertas][#{indice}][g_tipo_operacao_id]", options_from_collection_for_select(GTipoOperacao.na_ordem, :id, :descricao), include_blank: 'Escolha...', class: 'form-select' %></div>
+    <div class="col-md-4"><label>Produto / tabela</label><%= text_field_tag "resposta[ofertas][#{indice}][produto]", nil, class: 'form-control' %></div>
+    <div class="col-md-4"><label>Valor liberado</label><%= text_field_tag "resposta[ofertas][#{indice}][valor_liberado]", nil, class: 'form-control js-moeda', inputmode: 'numeric', placeholder: 'R$ 0,00' %></div>
+    <div class="col-md-4"><label>Prazo (parcelas)</label><%= number_field_tag "resposta[ofertas][#{indice}][prazo]", nil, class: 'form-control', min: 1 %></div>
+    <div class="col-md-4"><label>Valor da parcela</label><%= text_field_tag "resposta[ofertas][#{indice}][valor_parcela]", nil, class: 'form-control js-moeda', inputmode: 'numeric', placeholder: 'R$ 0,00' %></div>
+    <div class="col-12"><label>Observação da oferta</label><%= text_field_tag "resposta[ofertas][#{indice}][observacao]", nil, class: 'form-control' %></div>
+  </div>
+</div>

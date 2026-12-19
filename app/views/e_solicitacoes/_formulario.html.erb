@@ -1,0 +1,142 @@
+<% s = @solicitacao %>
+<%= form_with model: s, url: e_solicitacoes_path, local: true, multipart: true,
+      html: { autocomplete: 'off', class: 'js-nova-solicitacao',
+              data: { regras: Solicitacoes::CamposPorConvenio.para_tela.to_json } } do |f| %>
+  <%= hidden_field_tag :cpf, @cpf %>
+  <%= f.hidden_field :origem_id %>
+
+  <div class="ficha-secao">
+    <div class="ficha-secao-titulo"><span class="icone">2</span> Cliente</div>
+    <% if @erro %><div class="aviso-vermelho"><%= @erro %></div><% end %>
+    <% if @cliente %>
+      <div class="cartao mb-0">
+        <div class="cartao-titulo">
+          <span><%= @cliente.nome_completo %></span>
+          <span class="selo selo-respondida">Cadastro encontrado</span>
+        </div>
+        <div class="linha">CPF <%= @cliente.cpf_formatado %>
+          <% if @cliente.g_orgaos.any? %> · Convênios: <%= @cliente.g_orgaos.map(&:descricao).join(', ') %><% end %>
+        </div>
+        <div class="dica">O cadastro é reaproveitado. Não precisa digitar de novo.</div>
+      </div>
+    <% else %>
+      <div class="aviso-amarelo">CPF novo. Para simular basta o nome; o resto do cadastro fica para a hora da venda.</div>
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label for="nome">Nome completo *</label>
+          <%= text_field_tag :nome, @nome, class: 'form-control', required: true, placeholder: 'Nome do cliente' %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="ficha-secao">
+    <div class="ficha-secao-titulo"><span class="icone">3</span> Atendimento</div>
+    <% if s.origem %>
+      <div class="aviso-verde">Digitação a partir da simulação #<%= s.origem.numero %>. Os dados da oferta já vieram preenchidos.</div>
+      <%= f.hidden_field :tipo %>
+    <% else %>
+      <div class="escolha-tipo mb-3">
+        <% ESolicitacao::TIPOS.each do |codigo, nome| %>
+          <label><%= f.radio_button :tipo, codigo, class: 'js-tipo' %> <%= nome %></label>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <%= f.label :g_orgao_id, 'Convênio *' %>
+        <%= f.collection_select :g_orgao_id, GOrgao.na_ordem, :id, :descricao, { prompt: 'Escolha o convênio...' },
+              class: 'form-select js-convenio', required: true %>
+      </div>
+      <div class="col-md-6 js-so-simulacao">
+        <label>&nbsp;</label>
+        <label class="presencial-caixa"><%= f.check_box :presencial %> Cliente presencial (passa na frente na fila)</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="ficha-secao js-so-simulacao">
+    <div class="ficha-secao-titulo"><span class="icone">4</span> Dados da consulta</div>
+    <div class="js-sem-convenio dica">Escolha o convênio para ver os campos.</div>
+
+    <div class="js-campo" data-campo="vinculos">
+      <div class="js-lista-vinculos">
+        <%= f.fields_for :vinculos do |v| %>
+          <%= render 'vinculo_campos', v: v %>
+        <% end %>
+      </div>
+      <template class="js-modelo-vinculo">
+        <%= f.fields_for :vinculos, ESolicitacaoVinculo.new, child_index: 'NOVO' do |v| %>
+          <%= render 'vinculo_campos', v: v %>
+        <% end %>
+      </template>
+      <button type="button" class="btn-claro btn-pequeno js-campo js-add-vinculo" data-campo="varios">+ Outro benefício</button>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-md-4 js-campo" data-campo="telefone">
+        <%= f.label :telefone_consulta, 'Telefone do cliente *' %>
+        <%= f.text_field :telefone_consulta, class: 'form-control js-telefone', placeholder: '(69) 99999-0000',
+              value: s.telefone_consulta.presence || @cliente&.telefone %>
+      </div>
+      <div class="col-md-4 js-campo" data-campo="nascimento">
+        <label for="data_nascimento">Data de nascimento *</label>
+        <%= date_field_tag :data_nascimento, params[:data_nascimento].presence || @cliente&.data_nascimento, class: 'form-control' %>
+      </div>
+    </div>
+
+    <div class="mt-3 js-campo" data-campo="bancos">
+      <label>Bancos autorizados *</label>
+      <div class="bancos-marcar">
+        <%= f.collection_check_boxes :g_banco_ids, GBanco.na_ordem, :id, :nome_fantasia, include_hidden: false do |b| %>
+          <label><%= b.check_box %> <%= b.text %></label>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-md-6">
+        <%= f.label :contracheque, 'Contracheque (opcional)' %>
+        <%= f.file_field :contracheque, class: 'form-control', accept: 'image/*,application/pdf' %>
+        <div class="dica">Ajuda a analisar refinanciamento. Não é obrigatório para simular.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ficha-secao js-so-digitacao">
+    <div class="ficha-secao-titulo"><span class="icone">4</span> Operações para digitar</div>
+    <% if @cliente %>
+      <% faltando = { 'identificação' => @cliente.documento_identificacao, 'residência' => @cliente.comprovante_residencia,
+                      'contracheque' => @cliente.foto_contracheque }.reject { |_, a| a.attached? }.keys %>
+      <% if faltando.any? %>
+        <div class="aviso-amarelo">Documentos que faltam no cadastro: <strong><%= faltando.join(', ') %></strong>.
+          Dá para enviar o pedido e completar depois<% if current_user.operador? || ESolicitacao.do_vendedor(current_user).exists?(e_cliente_id: @cliente.id) %>
+          em <%= link_to 'Completar cadastro', edit_e_cliente_path(@cliente), target: '_blank' %><% end %>.</div>
+      <% end %>
+    <% else %>
+      <div class="aviso-amarelo">Cliente novo: depois de enviar, complete o cadastro com identificação, comprovante de residência e contracheque.</div>
+    <% end %>
+    <div class="js-lista-operacoes">
+      <%= f.fields_for :operacoes do |o| %>
+        <%= render 'operacao_campos', o: o %>
+      <% end %>
+    </div>
+    <template class="js-modelo-operacao">
+      <%= f.fields_for :operacoes, EOperacao.new, child_index: 'NOVO' do |o| %>
+        <%= render 'operacao_campos', o: o %>
+      <% end %>
+    </template>
+    <button type="button" class="btn-claro btn-pequeno js-add-operacao">+ Operação</button>
+  </div>
+
+  <div class="ficha-secao">
+    <div class="ficha-secao-titulo"><span class="icone">5</span> Observação</div>
+    <%= f.text_area :observacao, rows: 3, class: 'form-control', placeholder: 'O que o operador precisa saber (opcional)' %>
+    <div class="dica js-campo" data-campo="observacao_obrigatoria">Para este convênio, descreva aqui o que precisa ser consultado.</div>
+  </div>
+
+  <div class="ficha-acoes">
+    <%= link_to e_solicitacoes_path, class: 'btn-ficha-voltar' do %><i class="bi bi-arrow-left"></i> Cancelar<% end %>
+    <button type="submit" class="btn-ficha-salvar"><i class="bi bi-send-fill"></i> Enviar para a fila</button>
+  </div>
+<% end %>

@@ -1,0 +1,47 @@
+<% if s.status == 'respondida' || s.ofertas.any? || s.resposta.present? %>
+  <div class="ficha-secao">
+    <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-reply-fill"></i></span> Resposta do operador</div>
+    <% if s.ofertas.any? %>
+      <div class="mb-3">
+        <%= link_to pdf_e_solicitacao_path(s), class: 'btn-azul btn-pequeno' do %><i class="bi bi-file-earmark-pdf-fill"></i> Baixar PDF para o cliente<% end %>
+        <span class="dica ms-2">PDF com <%= s.ofertas.size > 1 ? "as #{s.ofertas.size} ofertas" : 'a oferta' %>, CPF escondido, pronto para mandar no WhatsApp.</span>
+      </div>
+    <% end %>
+    <% if s.resposta.present? %><div class="mb-3" style="white-space: pre-line"><%= s.resposta %></div><% end %>
+    <% s.ofertas.includes(:g_banco, :g_tipo_operacao).each_with_index do |o, i| %>
+      <div class="cartao oferta">
+        <div class="cartao-titulo">
+          <span>Oferta <%= format('%02d', i + 1) %> · <%= o.g_banco&.nome_fantasia %></span>
+          <span class="d-flex gap-2">
+            <button type="button" class="btn-claro btn-pequeno js-copiar" data-texto="<%= texto_oferta_whatsapp(o) %>"><i class="bi bi-whatsapp"></i> Copiar oferta</button>
+            <%= link_to pdf_e_solicitacao_path(s, oferta_id: o.id), class: 'btn-claro btn-pequeno', title: 'PDF só desta oferta' do %><i class="bi bi-file-earmark-pdf"></i> PDF<% end %>
+            <%= link_to new_e_solicitacao_path(oferta_id: o.id), class: 'btn-laranja btn-pequeno' do %><i class="bi bi-arrow-right-circle"></i> Solicitar digitação<% end %>
+          </span>
+        </div>
+        <div class="linha"><%= o.resumo %><% if o.produto.present? %> · <%= o.produto %><% end %></div>
+        <% if o.observacao.present? %><div class="dica"><%= o.observacao %></div><% end %>
+      </div>
+    <% end %>
+    <% s.anexos_resposta.each do |a| %>
+      <div class="dica"><i class="bi bi-paperclip"></i> <%= link_to a.filename, rails_blob_path(a, disposition: 'inline'), target: '_blank' %></div>
+    <% end %>
+    <% if s.ofertas.any? %><div class="dica mt-2">A oferta é histórica: as condições dependem de nova consulta no banco.</div><% end %>
+  </div>
+<% elsif atende && s.status == 'em_atendimento' %>
+  <div class="ficha-secao">
+    <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-reply-fill"></i></span> Responder a simulação</div>
+    <%= form_with url: responder_e_solicitacao_path(s), method: :patch, local: true, data: { turbo: true }, multipart: true, scope: :resposta do |r| %>
+      <label>Resposta para o vendedor</label>
+      <%= r.text_area :texto, rows: 3, class: 'form-control mb-3', placeholder: 'Ex.: margem livre no Gov. RO; duas opções abaixo.' %>
+      <div class="js-lista-ofertas">
+        <%= render 'oferta_campos', indice: 0 %>
+      </div>
+      <template class="js-modelo-oferta"><%= render 'oferta_campos', indice: 'NOVO' %></template>
+      <button type="button" class="btn-claro btn-pequeno js-add-oferta">+ Outra oferta</button>
+      <div class="row g-3 mt-1">
+        <div class="col-md-6"><label>Anexos (opcional)</label><%= r.file_field :anexos_resposta, multiple: true, class: 'form-control' %></div>
+      </div>
+      <div class="mt-3"><button class="btn-ficha-salvar"><i class="bi bi-send-fill"></i> Enviar resposta</button></div>
+    <% end %>
+  </div>
+<% end %>

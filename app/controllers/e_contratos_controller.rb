@@ -1,13 +1,37 @@
 # frozen_string_literal: true
 
 class EContratosController < ApplicationController
-  before_action :set_e_contrato, only: %i[show edit update destroy pdf]
+  before_action :set_e_contrato, only: %i[show edit update destroy pdf atualizar_status]
 
   rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
 
   def index
     @q = EContrato.ransack(params[:q])
     @pagy, @e_contratos = pagy(@q.result.recentes_primeiro)
+  end
+
+  # Acompanhamento das propostas em andamento até o desfecho (Dossiê OP-09, tela 08).
+  def andamento
+    @status_filtro = params[:status_id]
+    escopo = Contratos::Acompanhamento.call(empresa_id: current_user.e_empresa_id, filtros: params)
+    @pagy, @contratos = pagy(escopo, limit: 25)
+  end
+
+  def atualizar_status
+    dados = params.require(:atualizacao).permit(:g_status_contrato_id, :data_pagamento, :valor_comissao)
+    resultado = Contratos::AtualizarStatus.call(contrato: @e_contrato, usuario: current_user, dados: dados)
+    mensagem = "Proposta #{@e_contrato.numero_contrato}: #{resultado.ok? ? @e_contrato.g_status_contrato.descricao : resultado.erro}"
+    if turbo_frame_request?
+      return render partial: 'cartao_andamento', locals: { c: @e_contrato.reload, mensagem: mensagem, erro: !resultado.ok? },
+                    status: resultado.ok? ? :ok : :unprocessable_entity
+    end
+
+    destino = params[:voltar] == 'contrato' ? e_contrato_path(@e_contrato) : andamento_e_contratos_path(request.query_parameters.except(:voltar))
+    if resultado.ok?
+      redirect_to destino, notice: "Proposta #{@e_contrato.numero_contrato}: #{@e_contrato.g_status_contrato.descricao}"
+    else
+      redirect_to destino, alert: "Proposta #{@e_contrato.numero_contrato}: #{resultado.erro}"
+    end
   end
 
   def new

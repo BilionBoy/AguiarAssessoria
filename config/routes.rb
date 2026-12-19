@@ -24,7 +24,33 @@ Rails.application.routes.draw do
   resources :g_bancos
   resources :g_status_users
   resources :e_contratos do
-    member { get :pdf }
+    member do
+      get :pdf
+      patch :atualizar_status
+    end
+    collection { get :andamento }
+  end
+
+  # Central de solicitações (ADR-001)
+  resources :e_solicitacoes, path: 'solicitacoes', only: %i[index new create show] do
+    collection do
+      get :fila
+      get :avisos, defaults: { format: :json }
+    end
+    member do
+      get :pdf
+      patch :assumir
+      patch :devolver
+      patch :responder
+      patch :cancelar
+    end
+    resources :e_pendencias, path: 'correcoes', only: :create
+  end
+  resources :e_pendencias, path: 'correcoes', only: [] do
+    member { patch :responder }
+  end
+  resources :e_operacoes, path: 'operacoes', only: [] do
+    member { patch :digitar }
   end
   resources :e_empresas
   resources :e_clientes

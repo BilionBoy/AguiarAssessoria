@@ -9,6 +9,6 @@
 # https://github.com/mileszs/wicked_pdf/blob/master/README.md
 
 WickedPdf.configure do |config|
-  config.exe_path = '/usr/bin/wkhtmltopdf'
+  config.exe_path = ENV['WKHTMLTOPDF_PATH'].presence || '/usr/bin/wkhtmltopdf'
   config.enable_local_file_access = true
 end

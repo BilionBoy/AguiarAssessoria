@@ -13,6 +13,7 @@
     </div>
   </div>
   <div class="content" style="padding: 32px 24px;">
+    <%= render 'central' %>
     <!-- Cards de Estatísticas Modernos -->
     <div class="stats-grid">
       <div class="stat-card primary">
@@ -22,8 +23,9 @@
           </div>
           <div class="stat-value"><%= @total_contratos %></div>
         </div>
-        <div class="stat-label">Quantidade de Contratos</div>
+        <div class="stat-label">Contratos Pagos</div>
       </div>
+      <% if current_user.gestao? %>
       <div class="stat-card success">
         <div class="stat-icon-value">
           <div class="stat-icon success">
@@ -31,8 +33,9 @@
           </div>
           <div class="stat-value"><%= moeda(@valor_total_contratos) %></div>
         </div>
-        <div class="stat-label">Valor Total dos Contratos</div>
+        <div class="stat-label">Valor dos Contratos Pagos</div>
       </div>
+      <% end %>
       <div class="stat-card primary">
         <div class="stat-icon-value">
           <div class="stat-icon primary">
@@ -46,6 +49,7 @@
           <%= @crescimento_clientes >= 0 ? '+' : '' %><%= @crescimento_clientes %>% este mês
         </div>
       </div>
+      <% if current_user.gestao? %>
       <div class="stat-card success">
         <div class="stat-icon-value">
           <div class="stat-icon success">
@@ -59,6 +63,7 @@
           <%= moeda(@realizado_mes) %> de <%= moeda(@meta_mes) %>
         </div>
       </div>
+      <% end %>
       <div class="stat-card warning">
         <div class="stat-icon-value">
           <div class="stat-icon warning">
@@ -66,12 +71,13 @@
           </div>
           <div class="stat-value"><%= @contratos_pendentes %></div>
         </div>
-        <div class="stat-label">Contratos Pendentes</div>
+        <div class="stat-label">Contratos em Andamento</div>
         <div class="stat-badge <%= @contratos_pendentes > 0 ? 'attention' : 'positive' %>">
           <i data-lucide="<%= @contratos_pendentes > 0 ? 'alert-circle' : 'check-circle' %>" style="width: 12px; height: 12px;"></i>
           <%= @contratos_pendentes > 0 ? 'Requer atenção' : 'Tudo em dia' %>
         </div>
       </div>
+      <% if current_user.gestao? %>
       <div class="stat-card accent">
         <div class="stat-icon-value">
           <div class="stat-icon accent">
@@ -85,6 +91,7 @@
           <%= @crescimento_comissoes >= 0 ? '+' : '' %><%= @crescimento_comissoes %>% este mês
         </div>
       </div>
+      <% end %>
     </div>
     <!-- Tabela de Contratos Modernizada -->
     <div class="modern-card">

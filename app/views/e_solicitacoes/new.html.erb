@@ -1,0 +1,38 @@
+<div class="modern-dashboard">
+  <%= render 'cabecalho', titulo: 'Nova solicitação' %>
+  <div class="content-fluid">
+    <div class="central central-estreita">
+      <%= render 'shared/notice' %>
+      <div class="ficha">
+        <div class="ficha-topo">
+          <h1>Nova solicitação</h1>
+          <p>Digite o CPF: o sistema acha o cliente ou cria na hora, só com o necessário para simular.</p>
+        </div>
+
+        <div class="ficha-secao">
+          <div class="ficha-secao-titulo"><span class="icone">1</span> CPF do cliente</div>
+          <%= form_with url: new_e_solicitacao_path, method: :get, local: true, html: { autocomplete: 'off' } do %>
+            <% if params[:tipo].present? %><%= hidden_field_tag :tipo, params[:tipo] %><% end %>
+            <div class="cpf-busca">
+              <div>
+                <label for="cpf">CPF</label>
+                <%= text_field_tag :cpf, @cpf.present? ? DocumentoPessoal.cpf_formatado(@cpf) : nil, class: 'form-control js-cpf',
+                    placeholder: '000.000.000-00', inputmode: 'numeric', autofocus: @cpf.blank?, readonly: @oferta.present? %>
+              </div>
+              <% unless @oferta %>
+                <button type="submit" class="btn-azul" style="height:48px"><i class="bi bi-search"></i> Buscar</button>
+              <% end %>
+            </div>
+          <% end %>
+          <% if @cpf_invalido %>
+            <div class="aviso-vermelho mt-3 mb-0">CPF inválido. Confira os 11 números.</div>
+          <% end %>
+        </div>
+
+        <% if @solicitacao && !@cpf_invalido %>
+          <%= render 'formulario' %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

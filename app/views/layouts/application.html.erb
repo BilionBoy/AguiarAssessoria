@@ -20,6 +20,7 @@
     <%= stylesheet_link_tag "/layout/assets/css/all.min.css", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "/layout/assets/css/animate.min.css", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "admin", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "central", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" %>
     <link rel="stylesheet" href="https://unpkg.com/phosphor-icons@1.4.2/src/css/icons.css">
     <!-- Fonts -->
@@ -44,8 +45,11 @@
     <%= javascript_include_tag "/layout/assets/js/vendor/forms/selects/bootstrap_multiselect.js", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "/layout/assets/js/vendor/tables/datatables/extensions/fixed_columns.min.js", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "/layout/assets/js/vendor/visualization/echarts/echarts.min.js", "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "simpli/central", "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "simpli/alertas", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
   </head>
-  <body class="">
+  <body class="" <%= tag.attributes(data: { avisos_url: (avisos_e_solicitacoes_path if user_signed_in?), operador: (current_user&.operador? ? '1' : '0') }) %>>
     <!-- Main navbar -->
     <%= render "shared/navbar" %>
     <!-- Page content -->

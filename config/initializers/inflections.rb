@@ -17,4 +17,8 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.irregular 'e_empresa',         'e_empresas'
   inflect.irregular 'e_contrato',        'e_contratos'
   inflect.irregular 'e_meta',            'e_metas'
+  inflect.irregular 'e_solicitacao',     'e_solicitacoes'
+  inflect.irregular 'e_operacao',        'e_operacoes'
+  inflect.irregular 'e_oferta',          'e_ofertas'
+  inflect.irregular 'e_pendencia',       'e_pendencias'
 end

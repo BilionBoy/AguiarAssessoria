@@ -55,13 +55,30 @@
         <div class="info-grid">
           <div class="info-item"><span>Data de Pagamento</span><strong><%= data_br(@e_contrato.data_pagamento) %></strong></div>
           <div class="info-item"><span>Data de Cadastro</span><strong><%= data_br(@e_contrato.data_cadastro) %></strong></div>
-          <div class="info-item"><span>Cadastrado por</span><strong><%= @e_contrato.user&.nome_completo || "-" %></strong></div>
+          <div class="info-item"><span>Corretor</span><strong><%= @e_contrato.user&.nome_completo || "-" %></strong></div>
+          <% if @e_contrato.digitador %><div class="info-item"><span>Digitado por</span><strong><%= @e_contrato.digitador.nome_completo %></strong></div><% end %>
+          <% if @e_contrato.data_digitacao %><div class="info-item"><span>Data da digitação</span><strong><%= data_br(@e_contrato.data_digitacao) %></strong></div><% end %>
+          <% if @e_contrato.status_atualizado_em %><div class="info-item"><span>Última atualização</span><strong><%= l(@e_contrato.status_atualizado_em, format: '%d/%m/%Y %H:%M') %> · <%= @e_contrato.status_atualizado_por&.primeiro_nome %></strong></div><% end %>
         </div>
       </div>
+      <% if @e_contrato.e_operacao %>
+        <div class="info-section">
+          <h5 class="section-title">Origem</h5>
+          <div class="info-item">Veio da solicitação <%= link_to "##{@e_contrato.e_operacao.e_solicitacao.numero}", e_solicitacao_path(@e_contrato.e_operacao.e_solicitacao) %></div>
+        </div>
+      <% end %>
+      <% if @e_contrato.historicos.any? %>
+        <div class="info-section">
+          <h5 class="section-title">Histórico</h5>
+          <ul class="linha-tempo">
+            <% @e_contrato.historicos.each do |h| %><li><%= h.descricao %><span class="quando"><%= l(h.created_at, format: '%d/%m %H:%M') %></span></li><% end %>
+          </ul>
+        </div>
+      <% end %>
     </div>
     <div class="card-footer bg-white border-0 d-flex justify-content-end">
       <%= button_to "Excluir", @e_contrato, method: :delete, class: "btn btn-outline-danger",
-            data: { turbo_confirm: "Tem certeza que deseja excluir esta proposta?" } %>
+            data: { confirm: "Tem certeza que deseja excluir esta proposta?" } %>
     </div>
   </div>
 </div>

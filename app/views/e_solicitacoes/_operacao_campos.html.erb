@@ -1,0 +1,37 @@
+<div class="bloco-repetivel js-operacao">
+  <button type="button" class="remover js-remover">remover</button>
+  <%= o.hidden_field :_destroy, class: 'js-destroy' %>
+  <%= o.hidden_field :e_oferta_id %>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label>Tipo de operação *</label>
+      <%= o.collection_select :g_tipo_operacao_id, GTipoOperacao.na_ordem, :id, :descricao, { prompt: 'Escolha...' }, class: 'form-select' %>
+    </div>
+    <div class="col-md-4">
+      <label>Banco *</label>
+      <%= o.collection_select :g_banco_id, GBanco.na_ordem, :id, :nome_fantasia, { prompt: 'Escolha...' }, class: 'form-select' %>
+    </div>
+    <div class="col-md-4">
+      <label>Produto / tabela</label>
+      <%= o.text_field :produto, class: 'form-control' %>
+    </div>
+    <div class="col-md-4">
+      <label>Prazo (parcelas)</label>
+      <%= o.number_field :prazo, class: 'form-control', min: 1 %>
+    </div>
+    <div class="col-md-4">
+      <label>Valor da parcela</label>
+      <%= o.text_field :valor_parcela, class: 'form-control js-moeda', inputmode: 'numeric', placeholder: 'R$ 0,00',
+            value: valor_no_campo(o.object.valor_parcela) %>
+    </div>
+    <div class="col-md-4">
+      <label>Valor liberado</label>
+      <%= o.text_field :valor_liberado, class: 'form-control js-moeda', inputmode: 'numeric', placeholder: 'R$ 0,00',
+            value: valor_no_campo(o.object.valor_liberado) %>
+    </div>
+    <div class="col-12">
+      <label>Observação da operação</label>
+      <%= o.text_field :observacao, class: 'form-control' %>
+    </div>
+  </div>
+</div>

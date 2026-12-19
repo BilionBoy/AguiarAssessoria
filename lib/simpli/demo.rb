@@ -1,0 +1,163 @@
+# frozen_string_literal: true
+
+module Simpli
+  # Dados fictícios para validar a central no Mac: equipe do dossiê e um pedido em cada estado possível.
+  class Demo
+    SENHA = 'Next@2026'
+
+    def call
+      raise 'simpli:demo não roda em produção' if Rails.env.production?
+
+      ActiveRecord::Base.transaction do
+        limpar
+        @empresa = EEmpresa.first
+        @admin = User.joins(:g_tipo_usuario).find_by(g_tipo_usuarios: { codigo: 'admin' })
+        @admin.update!(e_empresa: @empresa) if @admin.e_empresa.nil?
+        equipe
+        pedidos
+      end
+      puts "Demo pronta: #{ESolicitacao.count} pedidos, #{EContrato.count} contratos, senha #{SENHA}"
+    end
+
+    private
+
+    def limpar
+      EHistorico.delete_all
+      EPendencia.find_each { |p| p.anexos.purge }
+      EPendencia.delete_all
+      EOperacao.update_all(e_contrato_id: nil)
+      EContrato.where.not(digitador_id: nil).find_each(&:destroy)
+      EOperacao.delete_all
+      EOferta.delete_all
+      ESolicitacaoVinculo.delete_all
+      ActiveRecord::Base.connection.execute('DELETE FROM e_solicitacoes_g_bancos')
+      ESolicitacao.update_all(origem_id: nil)
+      ESolicitacao.find_each { |s| s.contracheque.purge }
+      ESolicitacao.delete_all
+    end
+
+    def usuario(email, nome, cpf, **funcoes)
+      tipo = GTipoUsuario.find_by!(codigo: 'usuario')
+      ativo = GStatusUser.find_by!(codigo: 'ativo')
+      u = User.find_or_initialize_by(email: email)
+      u.assign_attributes(nome_completo: nome, cpf: cpf, telefone: '(69) 99999-0000', g_tipo_usuario: tipo,
+                          g_status_user: ativo, e_empresa: @empresa, password: SENHA, must_change_password: false,
+                          opera: false, vende: true, **funcoes)
+      u.save!
+      u
+    end
+
+    def equipe
+      @irma = usuario('irma@demo.simpli', 'Ana Paula Aguiar', cpf(1), opera: true)
+      @carlos = usuario('carlos@demo.simpli', 'Carlos Henrique Souza', cpf(2))
+      @juliana = usuario('juliana@demo.simpli', 'Juliana Martins Rocha', cpf(3))
+      @marcos = usuario('marcos@demo.simpli', 'Marcos Vinícius Lima', cpf(4))
+      @patricia = usuario('patricia@demo.simpli', 'Patrícia Gomes Freitas', cpf(5))
+    end
+
+    def pedidos
+      gov = orgao('gov_ro'); pvh = orgao('pref_pvh'); inss = orgao('inss'); fgts = orgao('antecipacao_fgts')
+      ct = orgao('credito_trabalhador'); federal = orgao('federal')
+
+      p1 = abrir(@carlos, 'MARIA DAS GRAÇAS FICTÍCIA', gov, presencial: true, minutos: 4,
+                 vinculos: [{ identificador: '300100200', margem_disponivel: '412,30' }])
+      abrir(@juliana, 'JOÃO BATISTA EXEMPLO', inss, minutos: 22, observacao: 'Cliente quer saber do refin.',
+            vinculos: [{ identificador: '1234567890', especie: '41 - Aposentadoria por idade', margem_disponivel: '180,00', margem_cartao: '0,00' },
+                       { identificador: '9876543210', especie: '21 - Pensão por morte', margem_disponivel: '-35,50' }])
+      abrir(@marcos, 'ROSÂNGELA DEMONSTRAÇÃO', fgts, minutos: 38, telefone: '(69) 98111-2233', nascimento: '1985-03-14',
+            bancos: %w[Facta\ Financeira Pan C6\ Bank])
+      abrir(@patricia, 'WELLINGTON TESTE SILVA', ct, minutos: 51, telefone: '(69) 99222-3344')
+
+      p5 = abrir(@juliana, 'FRANCISCA PEREIRA MODELO', pvh, minutos: 70, vinculos: [{ identificador: '55443', margem_disponivel: '250,00' }])
+      Solicitacoes::Assumir.call(p5, @irma)
+
+      p6 = abrir(@carlos, 'ANTÔNIO CARLOS EXEMPLAR', gov, minutos: 95, vinculos: [{ identificador: '300555111' }])
+      Solicitacoes::Assumir.call(p6, @admin)
+      Pendencias::Abrir.call(solicitacao: p6, usuario: @admin, motivo: 'documento', detalhe: 'O contracheque veio cortado; enviar a foto inteira.')
+
+      p7 = abrir(@marcos, 'LUCIANA FICTÍCIA ARAÚJO', gov, minutos: 180, vinculos: [{ identificador: '300777888', margem_disponivel: '520,00', margem_cartao: '95,00' }])
+      Solicitacoes::Assumir.call(p7, @irma)
+      Solicitacoes::Responder.call(p7, @irma, resposta: 'Margem livre no Gov. RO. Seguem duas opções.', ofertas: [
+        { g_banco_id: banco('Daycoval'), g_tipo_operacao_id: operacao('novo'), prazo: 96, valor_parcela: '280,00', valor_liberado: '8.500,00', produto: 'Tabela Gov RO 96x' },
+        { g_banco_id: banco('Pan'), g_tipo_operacao_id: operacao('cartao_consignado'), prazo: 84, valor_parcela: '95,00', valor_liberado: '2.900,00' }
+      ])
+
+      p8 = abrir(@patricia, 'RAIMUNDO NONATO DEMO', federal, minutos: 300, vinculos: [{ identificador: '1122334', margem_disponivel: '610,00' }])
+      Solicitacoes::Assumir.call(p8, @admin)
+      Solicitacoes::Responder.call(p8, @admin, resposta: 'Duas operações possíveis.', ofertas: [
+        { g_banco_id: banco('Banco do Brasil'), g_tipo_operacao_id: operacao('refinanciamento'), prazo: 96, valor_parcela: '310,00', valor_liberado: '9.200,00' },
+        { g_banco_id: banco('Bradesco'), g_tipo_operacao_id: operacao('novo'), prazo: 84, valor_parcela: '260,00', valor_liberado: '7.000,00' }
+      ])
+      d1 = digitacao_da_oferta(p8, @patricia, minutos: 240)
+      Solicitacoes::Assumir.call(d1, @admin)
+      Operacoes::Digitar.call(operacao: d1.operacoes.first, usuario: @admin,
+                              dados: { numero_contrato: 'BB-2026-55871', data_digitacao: Date.current })
+
+      p9 = abrir(@carlos, 'TEREZINHA SIMULADA COSTA', pvh, minutos: 60 * 24 * 9, vinculos: [{ identificador: '66778', margem_disponivel: '330,00' }])
+      Solicitacoes::Assumir.call(p9, @irma)
+      Solicitacoes::Responder.call(p9, @irma, resposta: 'Aprovado na Facta.', ofertas: [
+        { g_banco_id: banco('Facta Financeira'), g_tipo_operacao_id: operacao('novo'), prazo: 72, valor_parcela: '210,00', valor_liberado: '6.100,00' }
+      ])
+      d2 = digitacao_da_oferta(p9, @carlos, minutos: 60 * 24 * 8)
+      Solicitacoes::Assumir.call(d2, @irma)
+      r = Operacoes::Digitar.call(operacao: d2.operacoes.first, usuario: @irma,
+                                  dados: { numero_contrato: 'FACTA-778120', data_digitacao: 8.days.ago.to_date })
+      r.registro.update_columns(status_atualizado_em: 8.days.ago, g_status_contrato_id: GStatusContrato.find_by!(codigo: 'aguardando_assinatura').id)
+
+      d3 = abrir(@juliana, 'GERALDO EXEMPLO NUNES', gov, tipo: 'digitacao', minutos: 15, operacoes: [
+        { g_tipo_operacao_id: operacao('portabilidade'), g_banco_id: banco('Santander'), prazo: 96, valor_parcela: '199,90', valor_liberado: '5.400,00' },
+        { g_tipo_operacao_id: operacao('cartao_beneficio'), g_banco_id: banco('BMG'), prazo: 84, valor_parcela: '60,00', valor_liberado: '1.800,00' }
+      ])
+      _ = d3
+
+      p11 = abrir(@marcos, 'SEBASTIÃO CANCELADO DEMO', gov, minutos: 400, vinculos: [{ identificador: '300999000' }])
+      Solicitacoes::Cancelar.call(p11, @marcos, 'Cliente desistiu antes da consulta')
+
+      p12 = abrir(@patricia, 'IRACEMA CORRIGIDA TESTE', inss, minutos: 130,
+                  vinculos: [{ identificador: '5544332211', especie: '32 - Aposentadoria por invalidez' }])
+      Solicitacoes::Assumir.call(p12, @irma)
+      pend = Pendencias::Abrir.call(solicitacao: p12, usuario: @irma, motivo: 'cadastro', detalhe: 'Confirmar a espécie no extrato.').registro
+      Pendencias::Responder.call(pendencia: pend, usuario: @patricia, retorno: 'Espécie confirmada no extrato: 32.')
+      _ = p1
+    end
+
+    def abrir(vendedor, nome, orgao, minutos:, tipo: 'simulacao', presencial: false, vinculos: [], operacoes: [],
+              telefone: nil, nascimento: nil, bancos: [], observacao: nil, origem: nil)
+      cpf_cliente = cpf(100 + ESolicitacao.count + rand(1000))
+      atributos = { tipo: tipo, g_orgao_id: orgao.id, presencial: presencial, telefone_consulta: telefone,
+                    observacao: observacao, origem_id: origem&.id,
+                    g_banco_ids: bancos.map { |b| banco(b) },
+                    vinculos_attributes: vinculos.each_with_index.to_h { |v, i| [i.to_s, v] },
+                    operacoes_attributes: operacoes.each_with_index.to_h { |o, i| [i.to_s, o] } }
+      r = Solicitacoes::Abrir.call(usuario: vendedor, cpf: origem ? origem.e_cliente.cpf : cpf_cliente, nome: nome,
+                                   data_nascimento: nascimento, atributos: atributos)
+      raise "Demo: #{nome}: #{r.erro}" unless r.ok?
+
+      quando = minutos.minutes.ago
+      r.registro.update_columns(created_at: quando, entrou_na_fila_em: quando)
+      r.registro.historicos.update_all(created_at: quando)
+      r.registro
+    end
+
+    def digitacao_da_oferta(origem, vendedor, minutos:)
+      oferta = origem.ofertas.first
+      abrir(vendedor, origem.e_cliente.nome_completo, origem.g_orgao, tipo: 'digitacao', minutos: minutos, origem: origem,
+                                                                      operacoes: [{ e_oferta_id: oferta.id, g_tipo_operacao_id: oferta.g_tipo_operacao_id, g_banco_id: oferta.g_banco_id,
+                                                                                    prazo: oferta.prazo, valor_parcela: oferta.valor_parcela.to_s, valor_liberado: oferta.valor_liberado.to_s }])
+    end
+
+    def orgao(codigo) = GOrgao.find_by!(codigo: codigo)
+    def operacao(codigo) = GTipoOperacao.find_by!(codigo: codigo).id
+    def banco(nome) = GBanco.find_by!(nome_fantasia: nome).id
+
+    # CPF fictício com dígitos válidos, gerado a partir de um número.
+    def cpf(semente)
+      base = format('%09d', 900_000_000 + semente * 7919 % 99_999_999).chars.map(&:to_i).first(9)
+      [9, 10].each do |n|
+        soma = base.first(n).each_with_index.sum { |x, i| x * (n + 1 - i) }
+        base << ((soma * 10) % 11) % 10
+      end
+      base.join
+    end
+  end
+end

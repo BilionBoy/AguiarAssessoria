@@ -56,11 +56,11 @@ class Solicitacao3TelasTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'e_contrato[capa_proposta]'
   end
 
-  test 'painel mostra quantidade e valor total dos contratos' do
+  test 'painel mostra quantidade e valor dos contratos pagos' do
     EContrato.create!(contrato_attrs(cliente).merge(user: admin, e_empresa: empresa))
     get root_path
-    assert_includes response.body, 'Quantidade de Contratos'
-    assert_includes response.body, 'Valor Total dos Contratos'
+    assert_includes response.body, 'Contratos Pagos'
+    assert_includes response.body, 'Valor dos Contratos Pagos'
     assert_includes response.body, 'R$ 8.680,27'
   end
 end

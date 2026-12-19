@@ -43,6 +43,8 @@ class UsersController < ApplicationController
   def destroy
     @user.destroy
     redirect_to users_path, notice: 'Usuário removido'
+  rescue ActiveRecord::InvalidForeignKey
+    redirect_to users_path, alert: 'Este usuário tem histórico no sistema. Mude o status para inativo em vez de excluir.'
   end
 
   private
@@ -59,7 +61,8 @@ class UsersController < ApplicationController
 
   def user_params
     params.require(:user).permit(:email, :cpf, :nome_completo, :telefone, :g_tipo_usuario_id, :e_empresa_id,
-                                 :g_status_user_id, :password, :password_confirmation)
+                                 :g_status_user_id, :password, :password_confirmation,
+                                 :opera, :vende, :ve_comissao_promotora, :gerencia_financeiro, :recebe_comissao_propria)
   end
 
   def limpar_fks_vazias

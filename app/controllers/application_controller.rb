@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
   include DevisePermittedParameters
   before_action :authenticate_user!
   before_action :exigir_troca_de_senha
+  before_action :somente_operador
 
   private
 
@@ -15,5 +16,21 @@ class ApplicationController < ActionController::Base
     return if devise_controller?
 
     redirect_to edit_troca_senha_path
+  end
+
+  # Vendedor usa só a central de solicitações (e o cadastro dos próprios clientes); o resto é da operação.
+  def somente_operador
+    return if !user_signed_in? || devise_controller? || current_user.operador? || acesso_de_vendedor?
+
+    alerta = controller_name == 'admin' ? nil : 'Essa área é da operação. Use a central de solicitações.'
+    redirect_to e_solicitacoes_path, alert: alerta
+  end
+
+  def somente_gestao
+    redirect_to root_path, alert: 'Essa área é do administrador.' unless current_user&.gestao?
+  end
+
+  def acesso_de_vendedor?
+    false
   end
 end

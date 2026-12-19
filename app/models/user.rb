@@ -35,6 +35,24 @@ class User < ApplicationRecord
     g_tipo_usuario&.codigo == GTipoUsuario::GERENTE
   end
 
+  # Opera a fila: responde, digita e atualiza contratos. Admin e gerente sempre operam (ADR-001 2.6).
+  def operador?
+    admin? || gerente? || opera?
+  end
+
+  # Valores da empresa (comissões, metas, totais pagos) e cadastros de gestão: só admin e gerente (T09).
+  def gestao?
+    admin? || gerente?
+  end
+
+  def vendedor?
+    admin? || gerente? || vende?
+  end
+
+  def primeiro_nome
+    nome_completo.to_s.split.first.to_s.capitalize
+  end
+
   private
 
   def normalize_cpf

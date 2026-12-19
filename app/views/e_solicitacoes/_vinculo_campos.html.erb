@@ -1,0 +1,31 @@
+<div class="bloco-repetivel js-vinculo">
+  <button type="button" class="remover js-remover">remover</button>
+  <%= v.hidden_field :_destroy, class: 'js-destroy' %>
+  <div class="row g-3">
+    <div class="col-md-5">
+      <label class="js-rotulo-vinculo">Matrícula</label>
+      <%= v.text_field :identificador, class: 'form-control' %>
+    </div>
+    <div class="col-md-7 js-campo" data-campo="especie">
+      <label>Espécie (código e descrição) *</label>
+      <%= v.text_field :especie, class: 'form-control', placeholder: 'Ex.: 41 - Aposentadoria por idade' %>
+    </div>
+  </div>
+  <div class="row g-3 mt-1 js-campo" data-campo="margens">
+    <div class="col-md-4">
+      <label>Margem disponível</label>
+      <%= v.text_field :margem_disponivel, class: 'form-control js-moeda-sinal', placeholder: 'em branco = não informada',
+            value: valor_no_campo(v.object.margem_disponivel) %>
+    </div>
+    <div class="col-md-4">
+      <label>Margem cartão</label>
+      <%= v.text_field :margem_cartao, class: 'form-control js-moeda-sinal', placeholder: 'em branco = não informada',
+            value: valor_no_campo(v.object.margem_cartao) %>
+    </div>
+    <div class="col-md-4">
+      <label>Margem cartão benefício</label>
+      <%= v.text_field :margem_beneficio, class: 'form-control js-moeda-sinal', placeholder: 'em branco = não informada',
+            value: valor_no_campo(v.object.margem_beneficio) %>
+    </div>
+  </div>
+</div>

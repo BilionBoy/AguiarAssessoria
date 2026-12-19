@@ -1,0 +1,50 @@
+<div class="modern-dashboard">
+  <div class="page-header e_contrato-header">
+    <div class="page-header-content">
+      <div class="breadcrumb-wrapper">
+        <div class="breadcrumb modern-breadcrumb">
+          <a href="/" class="breadcrumb-item"><i data-lucide="home"></i></a>
+          <%= link_to 'Contratos', e_contratos_path, class: 'breadcrumb-item' %>
+          <span class="breadcrumb-item active">Em andamento</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="content-fluid">
+    <div class="central">
+      <%= render 'shared/notice' %>
+      <div class="central-cabeca">
+        <div>
+          <h2>Acompanhamento de contratos</h2>
+          <p>Propostas digitadas até o desfecho. As mais antigas sem atualização aparecem primeiro.</p>
+        </div>
+        <%= link_to e_contratos_path, class: 'btn-claro' do %><i class="bi bi-list"></i> Todos os contratos<% end %>
+      </div>
+
+      <%= form_with url: andamento_e_contratos_path, method: :get, local: true, html: { class: 'fila-grupo p-3 mb-3' } do %>
+        <div class="row g-2 align-items-end">
+          <div class="col-md-2"><label class="form-label small fw-bold">Status</label>
+            <%= select_tag :status_id, options_from_collection_for_select(GStatusContrato.na_ordem, :id, :descricao, params[:status_id]), include_blank: 'Em andamento', class: 'form-select' %></div>
+          <div class="col-md-2"><label class="form-label small fw-bold">Banco</label>
+            <%= select_tag :banco_id, options_from_collection_for_select(GBanco.na_ordem, :id, :nome_fantasia, params[:banco_id]), include_blank: 'Todos', class: 'form-select' %></div>
+          <div class="col-md-2"><label class="form-label small fw-bold">Convênio</label>
+            <%= select_tag :orgao_id, options_from_collection_for_select(GOrgao.na_ordem, :id, :descricao, params[:orgao_id]), include_blank: 'Todos', class: 'form-select' %></div>
+          <div class="col-md-2"><label class="form-label small fw-bold">Corretor</label>
+            <%= select_tag :corretor_id, options_from_collection_for_select(User.where(e_empresa_id: current_user.e_empresa_id).order(:nome_completo), :id, :nome_completo, params[:corretor_id]), include_blank: 'Todos', class: 'form-select' %></div>
+          <div class="col-md-1"><label class="form-label small fw-bold">De</label><%= date_field_tag :de, params[:de], class: 'form-control' %></div>
+          <div class="col-md-1"><label class="form-label small fw-bold">Até</label><%= date_field_tag :ate, params[:ate], class: 'form-control' %></div>
+          <div class="col-md-2 d-flex gap-2"><button class="btn-azul"><i class="bi bi-funnel"></i> Filtrar</button>
+            <%= link_to 'Limpar', andamento_e_contratos_path, class: 'btn-claro' %></div>
+        </div>
+      <% end %>
+
+      <% if @contratos.empty? %>
+        <div class="fila-grupo"><div class="fila-vazia">Nenhuma proposta com esses filtros.</div></div>
+      <% end %>
+      <% @contratos.each do |c| %>
+        <%= render 'cartao_andamento', c: c, mensagem: nil, erro: false %>
+      <% end %>
+      <% if @pagy.pages > 1 %><div class="pagination-wrapper-fluid"><%== pagy_bootstrap_nav(@pagy) %></div><% end %>
+    </div>
+  </div>
+</div>

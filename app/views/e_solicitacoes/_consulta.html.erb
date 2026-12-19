@@ -1,0 +1,28 @@
+<div class="ficha-secao">
+  <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-search"></i></span> Dados da consulta</div>
+  <% regra = s.campos %>
+  <% if s.vinculos.any? %>
+    <table class="pedidos mb-3">
+      <thead><tr><th><%= regra[:vinculo] || 'Matrícula' %></th><% if regra[:especie] %><th>Espécie</th><% end %>
+        <th>Margem disponível</th><th>Margem cartão</th><th>Cartão benefício</th></tr></thead>
+      <tbody>
+        <% s.vinculos.each do |v| %>
+          <tr>
+            <td><strong><%= v.identificador.presence || '-' %></strong>
+              <% if v.identificador.present? %><button type="button" class="btn-claro btn-pequeno js-copiar" data-texto="<%= v.identificador %>">copiar</button><% end %></td>
+            <% if regra[:especie] %><td><%= v.especie %></td><% end %>
+            <% [v.margem_disponivel, v.margem_cartao, v.margem_beneficio].each do |m| %>
+              <td><%= m.nil? ? content_tag(:span, 'não informada', class: 'fraco') : moeda(m) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <div class="dados">
+    <% if s.telefone_consulta.present? %><div><span class="rotulo">Telefone</span><div class="valor"><%= s.telefone_consulta %></div></div><% end %>
+    <% if s.g_bancos.any? %><div style="grid-column: span 2"><span class="rotulo">Bancos autorizados</span><div class="valor"><%= s.g_bancos.map(&:nome_fantasia).join(', ') %></div></div><% end %>
+    <div><span class="rotulo">Contracheque</span><div class="valor">
+      <%= s.contracheque.attached? ? link_to('Abrir arquivo', rails_blob_path(s.contracheque, disposition: 'inline'), target: '_blank') : 'não enviado' %></div></div>
+  </div>
+</div>

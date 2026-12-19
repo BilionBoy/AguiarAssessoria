@@ -1,0 +1,101 @@
+<% s = @solicitacao
+   cliente = s.e_cliente
+   cpf = cliente.cpf.to_s.rjust(11, '0')
+   cpf_mascarado = "***.#{cpf[3, 3]}.#{cpf[6, 3]}-**"
+   empresa = s.e_empresa
+   data = l((s.concluida_em || s.updated_at).to_date, format: '%d/%m/%Y') %>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11pt; color: #121212; background: #fff; line-height: 1.45; }
+    .pagina { width: 210mm; padding: 16mm 16mm 14mm; }
+    table { width: 100%; border-collapse: collapse; }
+    .topo td { vertical-align: middle; }
+    .topo img { height: 54px; width: auto; }
+    .topo .titulo { text-align: right; }
+    .topo h1 { font-size: 17pt; font-weight: 700; }
+    .linha { border-top: 1.5px solid #121212; margin: 12px 0 18px; }
+    .rotulo { font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .caixa { border: 1px solid #c9ced6; border-radius: 6px; padding: 12px 14px; }
+    .caixa td { vertical-align: top; padding-right: 12px; }
+    .dado { font-size: 11.5pt; margin-top: 2px; }
+    h2 { font-size: 12.5pt; font-weight: 700; margin: 22px 0 10px; }
+    .ofertas th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .4px; text-align: left; padding: 9px 10px; border-bottom: 1.5px solid #121212; }
+    .ofertas td { padding: 11px 10px; border-bottom: 1px solid #c9ced6; vertical-align: top; }
+    .ofertas tr { page-break-inside: avoid; }
+    .ofertas .num { text-align: right; white-space: nowrap; }
+    .ofertas .forte { font-weight: 700; font-size: 12pt; }
+    .obs { font-size: 10pt; margin-top: 3px; }
+    .aviso { margin-top: 18px; font-size: 10pt; }
+    .contato { margin-top: 24px; }
+    .contato td { vertical-align: top; width: 50%; padding-right: 12px; }
+  </style>
+</head>
+<body style="zoom: <%= @escala || 1 %>">
+  <div class="pagina">
+    <table class="topo"><tr>
+      <td><img src="file://<%= Rails.root.join('public/layout/assets/img/AguiarTexto.png') %>" alt="Aguiar Assessoria"></td>
+      <td class="titulo">
+        <h1>Simulação de crédito</h1>
+        <div>Nº <%= s.numero %> · <%= data %></div>
+      </td>
+    </tr></table>
+    <div class="linha"></div>
+
+    <div class="caixa">
+      <table><tr>
+        <td style="width: 50%"><div class="rotulo">Cliente</div><div class="dado"><%= cliente.nome_completo %></div></td>
+        <td style="width: 22%"><div class="rotulo">CPF</div><div class="dado"><%= cpf_mascarado %></div></td>
+        <td><div class="rotulo">Convênio</div><div class="dado"><%= s.g_orgao&.descricao || '-' %></div></td>
+      </tr></table>
+    </div>
+
+    <h2><%= @ofertas.size > 1 ? "Opções de crédito (#{@ofertas.size})" : 'Opção de crédito' %></h2>
+    <table class="ofertas">
+      <thead><tr>
+        <% if @ofertas.size > 1 %><th style="width: 7%">Nº</th><% end %>
+        <th>Banco e operação</th>
+        <th class="num">Valor liberado</th>
+        <th class="num">Parcelas</th>
+        <th class="num">Valor da parcela</th>
+      </tr></thead>
+      <tbody>
+        <% @ofertas.each_with_index do |o, i| %>
+          <tr>
+            <% if @ofertas.size > 1 %><td><%= i + 1 %></td><% end %>
+            <td>
+              <strong><%= o.g_banco&.nome_fantasia || '-' %></strong><% if o.g_tipo_operacao %> · <%= o.g_tipo_operacao.descricao %><% end %>
+              <% if o.produto.present? %><div class="obs"><%= o.produto %></div><% end %>
+              <% if o.observacao.present? %><div class="obs"><%= o.observacao %></div><% end %>
+            </td>
+            <td class="num forte"><%= o.valor_liberado ? moeda(o.valor_liberado) : '-' %></td>
+            <td class="num"><%= o.prazo ? "#{o.prazo}x" : '-' %></td>
+            <td class="num forte"><%= o.valor_parcela ? moeda(o.valor_parcela) : '-' %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <div class="aviso caixa">
+      <strong>Importante:</strong> valores simulados em <%= data %>. As condições podem mudar e dependem de nova
+      consulta e da aprovação do banco no momento da contratação.
+    </div>
+
+    <table class="contato"><tr>
+      <td>
+        <div class="rotulo">Seu atendimento</div>
+        <div class="dado"><strong><%= s.vendedor.nome_completo %></strong></div>
+        <% if s.vendedor.telefone.present? %><div><%= s.vendedor.telefone %></div><% end %>
+      </td>
+      <td>
+        <div class="rotulo">Escritório</div>
+        <div class="dado"><strong><%= empresa&.nome_fantasia.presence || 'Aguiar Assessoria' %></strong></div>
+        <% if empresa&.telefone.present? %><div><%= empresa.telefone %></div><% end %>
+      </td>
+    </tr></table>
+  </div>
+</body>
+</html>

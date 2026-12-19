@@ -263,7 +263,8 @@
         <%= f.input :data_pagamento,
             as: :string,
             label: "Data de Pagamento",
-            required: true,
+            required: false,
+            hint: "Obrigatória só quando o status é Pago",
             input_html: { class: "form-control", type: "date", value: @e_contrato.data_pagamento&.iso8601 } %>
       </div>
       <div class="col-md-3">

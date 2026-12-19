@@ -1,0 +1,38 @@
+<% operador = current_user.operador? %>
+<div class="ficha-acoes" style="border-top:none; border-bottom:1px solid #e2e8f0;">
+  <div class="d-flex gap-2 flex-wrap align-items-center">
+    <% if operador && s.livre? %>
+      <%= button_to assumir_e_solicitacao_path(s), method: :patch, class: 'btn-ficha-salvar', form: { style: 'display:inline', data: { turbo: true } } do %>
+        <i class="bi bi-hand-index-thumb-fill"></i> Assumir
+      <% end %>
+    <% elsif s.status == 'em_atendimento' && !atende && s.operador %>
+      <span class="dica"><i class="bi bi-person-check"></i> <%= s.operador.primeiro_nome %> está atendendo este pedido.</span>
+    <% elsif s.status == 'aguardando_correcao' %>
+      <span class="dica"><i class="bi bi-exclamation-circle"></i> Aguardando o vendedor corrigir.</span>
+    <% elsif s.status == 'respondida' %>
+      <span class="dica"><i class="bi bi-check2-circle"></i> Respondida. A negociação segue com o vendedor; se o cliente fechar, clique em "Solicitar digitação" na oferta.</span>
+    <% elsif s.status == 'digitada' %>
+      <span class="dica"><i class="bi bi-check2-circle"></i> Todas as operações foram digitadas. Acompanhe em Contratos › Em andamento.</span>
+    <% elsif !s.aberta? %>
+      <span class="dica">Pedido encerrado.</span>
+    <% elsif s.livre? %>
+      <span class="dica"><i class="bi bi-hourglass-split"></i> Na fila, aguardando um operador.</span>
+    <% end %>
+    <% if atende && s.status == 'em_atendimento' %>
+      <%= button_to devolver_e_solicitacao_path(s), method: :patch, class: 'btn-claro', form: { style: 'display:inline' } do %>
+        <i class="bi bi-arrow-counterclockwise"></i> Devolver à fila
+      <% end %>
+    <% end %>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <% if s.aberta? && Solicitacoes::Cancelar.pode?(s, current_user) %>
+      <details>
+        <summary class="btn-claro btn-perigo">Cancelar pedido</summary>
+        <%= form_with url: cancelar_e_solicitacao_path(s), method: :patch, local: true, data: { turbo: true }, class: 'mt-2 d-flex gap-2' do %>
+          <%= text_field_tag :motivo, nil, class: 'form-control', placeholder: 'Motivo do cancelamento', required: true %>
+          <button class="btn-claro btn-perigo">Confirmar</button>
+        <% end %>
+      </details>
+    <% end %>
+  </div>
+</div>

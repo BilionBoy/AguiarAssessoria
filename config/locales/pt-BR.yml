@@ -130,6 +130,15 @@ pt-BR:
         g_tipo_usuario_id: "Tipo de Usuário"
         e_empresa_id: "Empresa"
         g_status_cliente_id: "Status do Cliente"
+      e_solicitacao:
+        g_orgao: "Convênio"
+        g_orgao_id: "Convênio"
+        e_cliente: "Cliente"
+        telefone_consulta: "Telefone"
+        observacao: "Observação"
+      e_operacao:
+        g_banco: "Banco"
+        g_tipo_operacao: "Tipo de Operação"
       e_contrato:
         e_empresa_id: "Empresa"
         e_cliente_id: "Cliente"
@@ -137,6 +146,10 @@ pt-BR:
         numero_contrato: "Número da Proposta"
         g_orgao_id: "Convênio"
         g_orgao: "Convênio"
+        g_status_contrato: "Status do Contrato"
+        g_banco: "Banco"
+        g_tipo_operacao: "Tipo de Operação"
+        e_cliente: "Cliente"
         valor_total: "Valor Liberado"
         observacao: "Observação"
         g_margem_tipo_id: "Tipo de Margem"

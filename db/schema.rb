@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -117,12 +117,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
     t.integer "quantidade_parcelas", null: false
     t.decimal "valor_parcela", null: false
     t.decimal "valor_comissao"
-    t.date "data_pagamento", null: false
+    t.date "data_pagamento"
     t.date "data_cadastro", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "g_orgao_id"
     t.text "observacao"
+    t.bigint "digitador_id"
+    t.bigint "status_atualizado_por_id"
+    t.date "data_digitacao"
+    t.datetime "status_atualizado_em"
+    t.index ["digitador_id"], name: "index_e_contratos_on_digitador_id"
     t.index ["e_cliente_id"], name: "index_e_contratos_on_e_cliente_id"
     t.index ["e_empresa_id"], name: "index_e_contratos_on_e_empresa_id"
     t.index ["g_banco_id"], name: "index_e_contratos_on_g_banco_id"
@@ -130,6 +135,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
     t.index ["g_orgao_id"], name: "index_e_contratos_on_g_orgao_id"
     t.index ["g_status_contrato_id"], name: "index_e_contratos_on_g_status_contrato_id"
     t.index ["g_tipo_operacao_id"], name: "index_e_contratos_on_g_tipo_operacao_id"
+    t.index ["status_atualizado_por_id"], name: "index_e_contratos_on_status_atualizado_por_id"
     t.index ["user_id"], name: "index_e_contratos_on_user_id"
   end
 
@@ -149,6 +155,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
     t.index ["g_cidade_id"], name: "index_e_empresas_on_g_cidade_id"
   end
 
+  create_table "e_historicos", force: :cascade do |t|
+    t.string "registro_type", null: false
+    t.bigint "registro_id", null: false
+    t.bigint "user_id"
+    t.string "acao", null: false
+    t.string "descricao"
+    t.datetime "created_at", null: false
+    t.index ["registro_type", "registro_id"], name: "index_e_historicos_on_registro"
+    t.index ["user_id"], name: "index_e_historicos_on_user_id"
+  end
+
   create_table "e_metas", force: :cascade do |t|
     t.bigint "e_empresa_id", null: false
     t.bigint "user_id"
@@ -162,6 +179,116 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
     t.datetime "updated_at", null: false
     t.index ["e_empresa_id"], name: "index_e_metas_on_e_empresa_id"
     t.index ["user_id"], name: "index_e_metas_on_user_id"
+  end
+
+  create_table "e_ofertas", force: :cascade do |t|
+    t.bigint "e_solicitacao_id", null: false
+    t.bigint "g_banco_id"
+    t.bigint "g_tipo_operacao_id"
+    t.bigint "autor_id", null: false
+    t.string "produto"
+    t.integer "prazo"
+    t.decimal "valor_parcela", precision: 12, scale: 2
+    t.decimal "valor_liberado", precision: 12, scale: 2
+    t.text "observacao"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["autor_id"], name: "index_e_ofertas_on_autor_id"
+    t.index ["e_solicitacao_id"], name: "index_e_ofertas_on_e_solicitacao_id"
+    t.index ["g_banco_id"], name: "index_e_ofertas_on_g_banco_id"
+    t.index ["g_tipo_operacao_id"], name: "index_e_ofertas_on_g_tipo_operacao_id"
+  end
+
+  create_table "e_operacoes", force: :cascade do |t|
+    t.bigint "e_solicitacao_id", null: false
+    t.bigint "e_oferta_id"
+    t.bigint "g_orgao_id"
+    t.bigint "g_tipo_operacao_id", null: false
+    t.bigint "g_banco_id", null: false
+    t.bigint "e_contrato_id"
+    t.string "produto"
+    t.integer "prazo"
+    t.decimal "valor_parcela", precision: 12, scale: 2
+    t.decimal "valor_liberado", precision: 12, scale: 2
+    t.text "observacao"
+    t.string "status", default: "aguardando", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e_contrato_id"], name: "index_e_operacoes_on_e_contrato_id"
+    t.index ["e_oferta_id"], name: "index_e_operacoes_on_e_oferta_id"
+    t.index ["e_solicitacao_id"], name: "index_e_operacoes_on_e_solicitacao_id"
+    t.index ["g_banco_id"], name: "index_e_operacoes_on_g_banco_id"
+    t.index ["g_orgao_id"], name: "index_e_operacoes_on_g_orgao_id"
+    t.index ["g_tipo_operacao_id"], name: "index_e_operacoes_on_g_tipo_operacao_id"
+  end
+
+  create_table "e_pendencias", force: :cascade do |t|
+    t.bigint "e_solicitacao_id", null: false
+    t.bigint "e_operacao_id"
+    t.bigint "e_contrato_id"
+    t.bigint "solicitada_por_id", null: false
+    t.bigint "respondida_por_id"
+    t.string "motivo", null: false
+    t.text "detalhe"
+    t.text "retorno"
+    t.string "status", default: "aberta", null: false
+    t.datetime "respondida_em"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e_contrato_id"], name: "index_e_pendencias_on_e_contrato_id"
+    t.index ["e_operacao_id"], name: "index_e_pendencias_on_e_operacao_id"
+    t.index ["e_solicitacao_id"], name: "index_e_pendencias_on_e_solicitacao_id"
+    t.index ["respondida_por_id"], name: "index_e_pendencias_on_respondida_por_id"
+    t.index ["solicitada_por_id"], name: "index_e_pendencias_on_solicitada_por_id"
+  end
+
+  create_table "e_solicitacao_vinculos", force: :cascade do |t|
+    t.bigint "e_solicitacao_id", null: false
+    t.string "identificador"
+    t.string "especie"
+    t.decimal "margem_disponivel", precision: 12, scale: 2
+    t.decimal "margem_cartao", precision: 12, scale: 2
+    t.decimal "margem_beneficio", precision: 12, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e_solicitacao_id"], name: "index_e_solicitacao_vinculos_on_e_solicitacao_id"
+  end
+
+  create_table "e_solicitacoes", force: :cascade do |t|
+    t.bigint "e_empresa_id", null: false
+    t.bigint "e_cliente_id", null: false
+    t.bigint "g_orgao_id"
+    t.bigint "vendedor_id", null: false
+    t.bigint "operador_id"
+    t.bigint "origem_id"
+    t.string "tipo", null: false
+    t.string "status", default: "aguardando", null: false
+    t.boolean "presencial", default: false, null: false
+    t.integer "prioridade", default: 3, null: false
+    t.string "telefone_consulta"
+    t.text "observacao"
+    t.text "resposta"
+    t.text "motivo_cancelamento"
+    t.datetime "assumida_em"
+    t.datetime "concluida_em"
+    t.datetime "entrou_na_fila_em", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e_cliente_id"], name: "index_e_solicitacoes_on_e_cliente_id"
+    t.index ["e_empresa_id"], name: "index_e_solicitacoes_on_e_empresa_id"
+    t.index ["g_orgao_id"], name: "index_e_solicitacoes_on_g_orgao_id"
+    t.index ["operador_id"], name: "index_e_solicitacoes_on_operador_id"
+    t.index ["origem_id"], name: "index_e_solicitacoes_on_origem_id"
+    t.index ["status", "prioridade", "entrou_na_fila_em"], name: "index_e_solicitacoes_fila"
+    t.index ["vendedor_id"], name: "index_e_solicitacoes_on_vendedor_id"
+  end
+
+  create_table "e_solicitacoes_g_bancos", id: false, force: :cascade do |t|
+    t.bigint "e_solicitacao_id", null: false
+    t.bigint "g_banco_id", null: false
+    t.index ["e_solicitacao_id", "g_banco_id"], name: "index_e_solicitacoes_g_bancos_unico", unique: true
+    t.index ["g_banco_id"], name: "index_e_solicitacoes_g_bancos_on_g_banco_id"
   end
 
   create_table "g_bairros", force: :cascade do |t|
@@ -253,6 +380,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "codigo"
+    t.index ["codigo"], name: "index_g_status_contratos_on_codigo", unique: true
   end
 
   create_table "g_status_users", force: :cascade do |t|
@@ -312,6 +441,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
     t.datetime "updated_at", null: false
     t.bigint "g_status_user_id", default: 1, null: false
     t.boolean "must_change_password", default: false, null: false
+    t.boolean "opera", default: false, null: false
+    t.boolean "vende", default: true, null: false
+    t.boolean "ve_comissao_promotora", default: false, null: false
+    t.boolean "gerencia_financeiro", default: false, null: false
+    t.boolean "recebe_comissao_propria", default: true, null: false
     t.index ["e_empresa_id"], name: "index_users_on_e_empresa_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["g_status_user_id"], name: "index_users_on_g_status_user_id"
@@ -341,9 +475,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000006) do
   add_foreign_key "e_contratos", "g_status_contratos"
   add_foreign_key "e_contratos", "g_tipo_operacoes"
   add_foreign_key "e_contratos", "users"
+  add_foreign_key "e_contratos", "users", column: "digitador_id"
+  add_foreign_key "e_contratos", "users", column: "status_atualizado_por_id"
   add_foreign_key "e_empresas", "g_cidades"
+  add_foreign_key "e_historicos", "users"
   add_foreign_key "e_metas", "e_empresas"
   add_foreign_key "e_metas", "users"
+  add_foreign_key "e_ofertas", "e_solicitacoes"
+  add_foreign_key "e_ofertas", "g_bancos"
+  add_foreign_key "e_ofertas", "g_tipo_operacoes"
+  add_foreign_key "e_ofertas", "users", column: "autor_id"
+  add_foreign_key "e_operacoes", "e_contratos"
+  add_foreign_key "e_operacoes", "e_ofertas"
+  add_foreign_key "e_operacoes", "e_solicitacoes"
+  add_foreign_key "e_operacoes", "g_bancos"
+  add_foreign_key "e_operacoes", "g_orgaos"
+  add_foreign_key "e_operacoes", "g_tipo_operacoes"
+  add_foreign_key "e_pendencias", "e_contratos"
+  add_foreign_key "e_pendencias", "e_operacoes"
+  add_foreign_key "e_pendencias", "e_solicitacoes"
+  add_foreign_key "e_pendencias", "users", column: "respondida_por_id"
+  add_foreign_key "e_pendencias", "users", column: "solicitada_por_id"
+  add_foreign_key "e_solicitacao_vinculos", "e_solicitacoes"
+  add_foreign_key "e_solicitacoes", "e_clientes"
+  add_foreign_key "e_solicitacoes", "e_empresas"
+  add_foreign_key "e_solicitacoes", "e_solicitacoes", column: "origem_id"
+  add_foreign_key "e_solicitacoes", "g_orgaos"
+  add_foreign_key "e_solicitacoes", "users", column: "operador_id"
+  add_foreign_key "e_solicitacoes", "users", column: "vendedor_id"
+  add_foreign_key "e_solicitacoes_g_bancos", "e_solicitacoes"
+  add_foreign_key "e_solicitacoes_g_bancos", "g_bancos"
   add_foreign_key "g_bairros", "g_cidades"
   add_foreign_key "g_cidades", "g_estados"
   add_foreign_key "users", "e_empresas"

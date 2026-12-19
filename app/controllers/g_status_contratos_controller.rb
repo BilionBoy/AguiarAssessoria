@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 class GStatusContratosController < ApplicationController
+  before_action :somente_gestao
   before_action :set_g_status_contrato, only: %i[show edit update destroy]
 
   rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
