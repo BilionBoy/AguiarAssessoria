@@ -2,6 +2,7 @@
 
 class EClientesController < ApplicationController
   before_action :set_e_cliente, only: %i[show edit update destroy]
+  before_action :somente_gestao, only: :destroy
 
   rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
 

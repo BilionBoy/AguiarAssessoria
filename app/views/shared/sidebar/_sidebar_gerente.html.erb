@@ -14,10 +14,13 @@
         <% sidebar_items = [
           { path: root_path,        icon: 'bi-house-fill me-2 fs-5',              label: 'Home' },
           { path: e_clientes_path,  icon: 'bi-person-badge-fill me-2 fs-5',       label: 'Clientes' },
-          { path: fila_e_solicitacoes_path, icon: 'bi-inboxes-fill me-2 fs-5', label: 'Solicitações', badge: 'js-badge-fila' },
+          { path: fila_e_solicitacoes_path, icon: 'bi-list-ol me-2 fs-5', label: 'Fila de atendimento', badge: 'js-badge-fila' },
+          { path: e_solicitacoes_path, icon: 'bi-inboxes-fill me-2 fs-5', label: 'Solicitações', badge: 'js-badge-correcoes' },
           { path: e_contratos_path, icon: 'bi-file-earmark-text-fill me-2 fs-5',  label: 'Contratos' },
+          { path: andamento_e_contratos_path, icon: 'bi-hourglass-split me-2 fs-5', label: 'Em andamento' },
           { path: g_bancos_path,    icon: 'bi-bank me-2 fs-5',                    label: 'Bancos' },
-          { path: e_metas_path,     icon: 'bi-bullseye me-2 fs-5',                label: 'Metas' }
+          { path: e_metas_path,     icon: 'bi-bullseye me-2 fs-5',                label: 'Metas' },
+          { path: users_path,       icon: 'bi-person-lines-fill me-2 fs-5',       label: 'Usuários' }
         ] %>
         <% sidebar_items.each do |item| %>
           <li class="nav-item">

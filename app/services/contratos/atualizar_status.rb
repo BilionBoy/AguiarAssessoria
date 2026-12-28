@@ -11,6 +11,7 @@ module Contratos
       contrato.assign_attributes(dados.slice(:g_status_contrato_id, :data_pagamento, :valor_comissao).compact_blank)
       contrato.status_atualizado_em = Time.current
       contrato.status_atualizado_por = usuario
+      contrato.alterado_por = usuario
       return ServiceResult.falha(contrato.errors.full_messages.join('. '), contrato) unless contrato.save
 
       depois = contrato.g_status_contrato&.descricao

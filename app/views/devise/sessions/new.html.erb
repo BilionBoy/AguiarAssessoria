@@ -13,6 +13,9 @@
       </div>
       <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name),
         html: { class: "auth-form", novalidate: true }) do |f| %>
+        <% if alert.present? %>
+          <div class="auth-errors"><strong><%= alert %></strong></div>
+        <% end %>
         <% if resource.errors.any? %>
           <div class="auth-errors">
             <strong>⚠️ Verifique os erros:</strong>

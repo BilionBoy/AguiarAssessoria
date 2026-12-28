@@ -47,18 +47,6 @@ class AdminController < ApplicationController
                              else
                                0
                              end
-
-    # Crescimento de clientes
-    clientes_mes_anterior = current_user.e_empresa.e_clientes
-                                        .where('created_at < ?', Date.current.beginning_of_month)
-                                        .count
-
-    clientes_novos = @clientes - clientes_mes_anterior
-    @crescimento_clientes = if clientes_mes_anterior > 0
-                              ((clientes_novos.to_f / clientes_mes_anterior) * 100).round(1)
-                            else
-                              0
-                            end
   end
 
   def new

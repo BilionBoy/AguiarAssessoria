@@ -3,6 +3,7 @@
 class ECliente < ApplicationRecord
   include ValidacoesPorOrgao
   include ValorMonetario
+  include DataPlausivel
 
   # Associações
   belongs_to :e_empresa,        optional: true
@@ -31,6 +32,8 @@ class ECliente < ApplicationRecord
   before_validation :normalizar_documentos
 
   # Validações
+  data_plausivel :data_nascimento, ate_hoje: true
+  data_plausivel :data_ultima_margem, :data_admissao
   validates :nome_completo,   presence: true
   validates :cpf,             presence: true, uniqueness: true
   validate :cpf_valido, if: :will_save_change_to_cpf?

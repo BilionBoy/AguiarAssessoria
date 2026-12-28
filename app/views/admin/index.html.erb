@@ -1,18 +1,6 @@
 <div class="modern-dashboard">
-  <!-- Header moderno -->
-  <div class="page-header modern-header shadow-sm">
-    <div class="page-header-content d-lg-flex">
-      <div class="d-flex">
-        <div class="breadcrumb modern-breadcrumb py-3">
-          <a href="<%= admin_index_path %>" class="breadcrumb-item">
-            <i data-lucide="home" style="width: 16px; height: 16px;"></i>
-          </a>
-          <span class="breadcrumb-item active">Dashboard</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="content" style="padding: 32px 24px;">
+  <div class="content home-compacta" style="padding: 20px 20px;">
+    <%= render 'shared/notice' %>
     <%= render 'central' %>
     <!-- Cards de Estatísticas Modernos -->
     <div class="stats-grid">
@@ -44,12 +32,8 @@
           <div class="stat-value"><%= @clientes %></div>
         </div>
         <div class="stat-label">Total de Clientes</div>
-        <div class="stat-badge <%= @crescimento_clientes >= 0 ? 'positive' : 'negative' %>">
-          <i data-lucide="<%= @crescimento_clientes >= 0 ? 'trending-up' : 'trending-down' %>" style="width: 12px; height: 12px;"></i>
-          <%= @crescimento_clientes >= 0 ? '+' : '' %><%= @crescimento_clientes %>% este mês
-        </div>
       </div>
-      <% if current_user.gestao? %>
+      <% if current_user.gestao? && @meta_mes.positive? %>
       <div class="stat-card success">
         <div class="stat-icon-value">
           <div class="stat-icon success">
@@ -64,19 +48,6 @@
         </div>
       </div>
       <% end %>
-      <div class="stat-card warning">
-        <div class="stat-icon-value">
-          <div class="stat-icon warning">
-            <i data-lucide="clock" style="width: 24px; height: 24px;"></i>
-          </div>
-          <div class="stat-value"><%= @contratos_pendentes %></div>
-        </div>
-        <div class="stat-label">Contratos em Andamento</div>
-        <div class="stat-badge <%= @contratos_pendentes > 0 ? 'attention' : 'positive' %>">
-          <i data-lucide="<%= @contratos_pendentes > 0 ? 'alert-circle' : 'check-circle' %>" style="width: 12px; height: 12px;"></i>
-          <%= @contratos_pendentes > 0 ? 'Requer atenção' : 'Tudo em dia' %>
-        </div>
-      </div>
       <% if current_user.gestao? %>
       <div class="stat-card accent">
         <div class="stat-icon-value">
@@ -86,10 +57,12 @@
           <div class="stat-value"><%= moeda(@comissoes_mes) %></div>
         </div>
         <div class="stat-label">Comissões do Mês</div>
+        <% if @crescimento_comissoes.nonzero? %>
         <div class="stat-badge <%= @crescimento_comissoes >= 0 ? 'positive' : 'negative' %>">
           <i data-lucide="<%= @crescimento_comissoes >= 0 ? 'trending-up' : 'trending-down' %>" style="width: 12px; height: 12px;"></i>
           <%= @crescimento_comissoes >= 0 ? '+' : '' %><%= @crescimento_comissoes %>% este mês
         </div>
+        <% end %>
       </div>
       <% end %>
     </div>

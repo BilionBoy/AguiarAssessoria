@@ -110,3 +110,64 @@
   .fila-item { grid-template-columns: 1fr; }
   .fila-item .acoes { justify-content: flex-start; }
 }
+
+/* Ajustes pós-Fase 1 (VIS-01/07/08): menos espaço vazio, nada cortado em 1024–1366 px. */
+.filtros-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+.filtros-grade .filtros-botoes { display: flex; gap: 8px; grid-column: span 2; }
+.central-numeros { display: grid; grid-template-columns: 4fr 3fr; gap: 24px; padding: 16px 24px; }
+.central-numeros .ficha-secao-titulo { margin-bottom: 10px; }
+.central-numeros .contadores { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.central-numeros .contador { padding: 10px 12px; }
+.central-numeros .contador .n { font-size: 22px; }
+.central-numeros .contador .t { font-size: 10.5px; }
+@media (max-width: 1100px) { .central-numeros { grid-template-columns: 1fr; gap: 12px; } }
+.home-compacta .stats-grid { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.home-compacta .stat-card { padding: 14px 16px; }
+.home-compacta .stat-card:hover { transform: none; }
+.home-compacta .stat-icon { width: 38px; height: 38px; margin-bottom: 0; border-radius: 10px; }
+.home-compacta .stat-value { font-size: 1.35rem; }
+.home-compacta .stat-label { margin-top: 6px; text-align: left; font-size: 11.5px; }
+.home-compacta .stat-badge { margin-top: 6px; }
+@media (min-width: 1200px) {
+  .custom-sidebar { --sidebar-width: 14.5rem; }
+  .nav-sidebar .custom-link { padding: 11px 16px; font-size: .92rem; }
+  .nav-sidebar .custom-link i { font-size: 1.1rem; margin-right: .6rem; }
+}
+/* Faixa azul do caminho (breadcrumb) igual em todas as telas: antes só a lista de contratos tinha. */
+.page-header { background: linear-gradient(135deg, #0d2d6b 0%, #071c47 100%); color: #fff; box-shadow: 0 4px 6px -1px rgba(0,0,0,.1); }
+.page-header .breadcrumb { display: flex; align-items: center; gap: .5rem; margin: 0; flex-wrap: wrap; }
+.page-header .breadcrumb-item { color: rgba(255,255,255,.85); text-decoration: none; display: flex; align-items: center; font-size: .875rem; }
+.page-header .breadcrumb-item.active { color: #fff; font-weight: 600; }
+.page-header .breadcrumb-item + .breadcrumb-item::before { color: rgba(255,255,255,.6); }
+.page-header-content { padding: 1rem 1.5rem; }
+/* Lista de contratos cabe em 1024 px sem esconder parcelas. */
+.data-table-fluid { min-width: 0; }
+.data-table-fluid th, .data-table-fluid td { padding: .6rem .55rem; }
+.data-table-fluid td { font-size: .82rem; }
+.data-table-fluid th { font-size: .68rem; }
+.cards-stats-fluid .stat-card { padding: 14px 16px; }
+.cards-stats-fluid .stat-card:hover { transform: none; }
+.table-header-fluid { flex-wrap: wrap; gap: 10px; padding: .9rem 1.2rem; }
+.table-header-fluid .table-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 1400px) { .pedidos th, .pedidos td { padding: 10px 10px; } .pedidos td { font-size: 13px; } }
+/* Faixa do topo com ações: uma linha só, sem título repetido embaixo. */
+.faixa-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: .7rem 1.25rem; }
+.faixa-acoes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.faixa-acoes:empty { display: none; }
+.faixa-acoes .btn-claro { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.3); }
+.faixa-acoes .btn-claro:hover { background: rgba(255,255,255,.22); color: #fff; }
+.faixa-acoes .fila-alertas { color: #fff; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); }
+.faixa + .content-fluid, .faixa + div { margin-top: 16px; }
+.faixa-acoes .fila-alertas.ligado { color: #065f46; background: #ecfdf5; border-color: #a7f3d0; }
+.faixa-acoes .fila-alertas { padding: 6px 10px; }
+/* Busca e resumo na mesma linha, acima da tabela. */
+.lista-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.busca-linha { display: flex; gap: 8px; align-items: center; flex: 1 1 320px; max-width: 520px; }
+.busca-linha .form-control { height: 38px; }
+.resumo-linha { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: #475569; }
+.resumo-linha span { background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.resumo-linha strong { color: #071c47; }
+.content-inner > .faixa { margin: 20px 20px 0; }
+.home-compacta .stat-value { white-space: nowrap; font-size: 1.2rem; }
+.home-compacta .stat-icon-value { gap: 10px; }
+.card-header form .form-control { min-width: 280px; }

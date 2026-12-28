@@ -6,9 +6,9 @@ class ESolicitacoesController < ApplicationController
   before_action :exigir_operador, only: %i[fila assumir devolver responder]
 
   def index
-    @filtro = params[:status].presence_in(%w[abertas encerradas todas]) || 'abertas'
+    @filtro = params[:status].presence_in(%w[abertas encerradas todas]) || (params[:busca].present? ? 'todas' : 'abertas')
     escopo = ESolicitacao.visiveis_para(current_user).includes(:e_cliente, :g_orgao, :vendedor, :operador)
-    escopo = filtrar(escopo)
+    escopo = Solicitacoes::Busca.call(escopo, usuario: current_user, situacao: @filtro, filtros: params)
     @pagy, @solicitacoes = pagy(escopo.recentes_primeiro, limit: 20)
     @correcoes = EPendencia.abertas.joins(:e_solicitacao).merge(ESolicitacao.visiveis_para(current_user))
                            .where(e_solicitacoes: { vendedor_id: current_user.id }).includes(e_solicitacao: :e_cliente)
@@ -101,25 +101,6 @@ class ESolicitacoesController < ApplicationController
       redirect_to e_solicitacao_path(@solicitacao), notice: mensagem
     else
       redirect_to e_solicitacao_path(@solicitacao), alert: resultado.erro
-    end
-  end
-
-  def filtrar(escopo)
-    escopo = case @filtro
-             when 'abertas' then escopo.abertas
-             when 'encerradas' then escopo.where.not(status: ESolicitacao::ABERTOS)
-             else escopo
-             end
-    escopo = escopo.where(tipo: params[:tipo]) if ESolicitacao::TIPOS.key?(params[:tipo])
-    escopo = escopo.where(vendedor_id: params[:vendedor_id]) if params[:vendedor_id].present? && current_user.operador?
-    termo = params[:busca].to_s.strip
-    return escopo if termo.blank?
-
-    digitos = DocumentoPessoal.digitos(termo)
-    if termo.match?(/\A[\d.\-\s]+\z/) && digitos.present?
-      escopo.joins(:e_cliente).where('e_clientes.cpf LIKE ?', "%#{digitos}%")
-    else
-      escopo.joins(:e_cliente).where('e_clientes.nome_completo ILIKE ?', "%#{ESolicitacao.sanitize_sql_like(termo)}%")
     end
   end
 

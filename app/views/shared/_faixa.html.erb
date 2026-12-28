@@ -1,0 +1,12 @@
+<%# Faixa única do topo: o caminho já é o título; as ações da tela ficam à direita. %>
+<div class="page-header faixa">
+  <div class="page-header-content faixa-linha">
+    <div class="breadcrumb modern-breadcrumb">
+      <a href="/" class="breadcrumb-item" aria-label="Início"><i class="bi bi-house-door"></i></a>
+      <% caminho.each do |nome, url| %>
+        <% if url %><%= link_to nome, url, class: 'breadcrumb-item' %><% else %><span class="breadcrumb-item active"><%= nome %></span><% end %>
+      <% end %>
+    </div>
+    <div class="faixa-acoes"><%= yield %></div>
+  </div>
+</div>

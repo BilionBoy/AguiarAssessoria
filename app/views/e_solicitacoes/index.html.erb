@@ -1,18 +1,12 @@
 <div class="modern-dashboard">
-  <%= render 'cabecalho', titulo: current_user.operador? ? 'Todas' : 'Minhas solicitações' %>
+  <% acoes = capture do %>
+    <% if current_user.operador? %><%= link_to fila_e_solicitacoes_path, class: 'btn-claro' do %><i class="bi bi-list-ol"></i> Fila de atendimento<% end %><% end %>
+    <%= link_to new_e_solicitacao_path, class: 'btn-ficha-salvar' do %><i class="bi bi-plus-lg"></i> Nova solicitação<% end %>
+  <% end %>
+  <%= render 'cabecalho', titulo: current_user.operador? ? 'Lista de solicitações' : 'Minhas solicitações', acoes: acoes %>
   <div class="content-fluid">
     <div class="central">
       <%= render 'shared/notice' %>
-      <div class="central-cabeca">
-        <div>
-          <h2><%= current_user.operador? ? 'Solicitações' : 'Minhas solicitações' %></h2>
-          <p><%= current_user.operador? ? 'Todos os pedidos de simulação e digitação.' : 'Seus pedidos de simulação e digitação e o que o escritório respondeu.' %></p>
-        </div>
-        <div class="d-flex gap-2 flex-wrap">
-          <% if current_user.operador? %><%= link_to fila_e_solicitacoes_path, class: 'btn-azul' do %><i class="bi bi-list-ol"></i> Fila<% end %><% end %>
-          <%= link_to new_e_solicitacao_path, class: 'btn-ficha-salvar' do %><i class="bi bi-plus-lg"></i> Nova solicitação<% end %>
-        </div>
-      </div>
 
       <%= turbo_frame_tag 'lista-pedidos', class: 'd-block', data: { turbo: false, lista: '1', atualiza: request.fullpath } do %>
       <% if @correcoes.any? %>
@@ -28,16 +22,16 @@
 
       <%= form_with url: e_solicitacoes_path, method: :get, local: true, html: { class: 'd-flex gap-2 flex-wrap align-items-center mb-3' } do %>
         <div class="abas">
-          <% { 'abertas' => 'Em aberto', 'encerradas' => 'Encerradas', 'todas' => 'Todas' }.each do |codigo, nome| %>
+          <% { 'abertas' => 'Em aberto', 'encerradas' => 'Encerradas', 'todas' => 'Todas as situações' }.each do |codigo, nome| %>
             <%= link_to nome, e_solicitacoes_path(request.query_parameters.merge(status: codigo, page: nil)), class: (@filtro == codigo ? 'ativa' : nil) %>
           <% end %>
         </div>
-        <%= hidden_field_tag :status, @filtro %>
+        <% if params[:status].present? %><%= hidden_field_tag :status, @filtro %><% end %>
         <%= select_tag :tipo, options_for_select(ESolicitacao::TIPOS.invert, params[:tipo]), include_blank: 'Simulação e digitação', class: 'form-select', style: 'max-width: 210px' %>
         <% if current_user.operador? %>
           <%= select_tag :vendedor_id, options_from_collection_for_select(User.where(e_empresa_id: current_user.e_empresa_id).order(:nome_completo), :id, :nome_completo, params[:vendedor_id]), include_blank: 'Todos os vendedores', class: 'form-select', style: 'max-width: 230px' %>
         <% end %>
-        <%= text_field_tag :busca, params[:busca], class: 'form-control', placeholder: 'Nome ou CPF', style: 'max-width: 220px' %>
+        <%= text_field_tag :busca, params[:busca], class: 'form-control', placeholder: 'Nome, CPF, nº do pedido ou proposta', style: 'max-width: 280px' %>
         <button class="btn-azul btn-pequeno"><i class="bi bi-search"></i> Filtrar</button>
       <% end %>
 

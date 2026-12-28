@@ -2,12 +2,17 @@
 
 class EContratosController < ApplicationController
   before_action :set_e_contrato, only: %i[show edit update destroy pdf atualizar_status]
+  before_action :somente_gestao, only: :destroy
 
   rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
 
   def index
     @q = EContrato.ransack(params[:q])
-    @pagy, @e_contratos = pagy(@q.result.recentes_primeiro)
+    @base = @q.result
+    respond_to do |format|
+      format.html { @pagy, @e_contratos = pagy(@base.recentes_primeiro.includes(:e_cliente, :g_orgao, :g_banco, :g_status_contrato, :g_tipo_operacao)) }
+      format.csv { send_data Contratos::Exportar.call(@base.recentes_primeiro), filename: "contratos_#{Date.current.strftime('%d%m%Y')}.csv", type: 'text/csv; charset=utf-8' }
+    end
   end
 
   # Acompanhamento das propostas em andamento até o desfecho (Dossiê OP-09, tela 08).
@@ -68,6 +73,7 @@ class EContratosController < ApplicationController
   end
 
   def update
+    @e_contrato.alterado_por = current_user
     if @e_contrato.update(e_contrato_params)
       redirect_to e_contratos_path, notice: t('messages.updated_successfully'), status: :see_other
     else

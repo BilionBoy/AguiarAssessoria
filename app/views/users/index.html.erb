@@ -20,9 +20,6 @@
         <% end %>
       <% end %>
     <% end %>
-    <%= link_to new_user_path, class: "btn btn-primary" do %>
-      <i class="ph-user-plus"></i> Novo Usuário
-    <% end %>
   </div>
   <div class="card-body">
     <%= render "shared/notice" %>
@@ -34,6 +31,7 @@
           <th><%= sort_link(@q, :cpf, "CPF") %></th>
           <th><%= sort_link(@q, :email, "Email") %></th>
           <th>Tipo</th>
+          <th>Funções</th>
           <th>Empresa</th>
           <th>Status</th>
         </tr>
@@ -51,21 +49,23 @@
                   <%= link_to edit_user_path(user), class: "dropdown-item" do %>
                     <i class="ph-pen me-2"></i> Editar
                   <% end %>
-                  <%= button_to user_path(user),
-                    method: :delete,
-                    data: { confirm: "Deseja realmente remover este usuário?" },
-                    class: "dropdown-item text-danger" do %>
-                    <i class="ph-trash me-2"></i> Excluir
+                  <% if user != current_user %>
+                    <%= button_to alternar_status_user_path(user), method: :patch,
+                      form: { onsubmit: "return confirm(#{(user.ativo? ? "Desativar o acesso de #{user.primeiro_nome}? O histórico continua guardado." : "Reativar o acesso de #{user.primeiro_nome}?").to_json})" },
+                      class: "dropdown-item #{user.ativo? ? 'text-danger' : 'text-success'}" do %>
+                      <i class="<%= user.ativo? ? 'ph-prohibit' : 'ph-check-circle' %> me-2"></i> <%= user.ativo? ? 'Desativar acesso' : 'Reativar acesso' %>
+                    <% end %>
                   <% end %>
                 </div>
               </div>
             </td>
             <td><%= user.nome_completo %></td>
-            <td><%= user.cpf %></td>
+            <td><%= DocumentoPessoal.cpf_formatado(user.cpf) %></td>
             <td><%= user.email %></td>
             <td><%= user.g_tipo_usuario&.descricao %></td>
+            <td><%= user.funcoes.join(" · ").presence || "-" %></td>
             <td><%= user.e_empresa&.nome_fantasia || "-" %></td>
-            <td><%= user.g_status_user&.descricao %></td>
+            <td><span class="badge <%= user.ativo? ? 'bg-success' : 'bg-secondary' %>"><%= user.g_status_user&.descricao %></span></td>
           </tr>
         <% end %>
       </tbody>

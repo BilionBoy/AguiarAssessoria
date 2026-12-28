@@ -28,8 +28,9 @@ class ESolicitacao < ApplicationRecord
   belongs_to :origem, class_name: 'ESolicitacao', optional: true
 
   has_many :vinculos, class_name: 'ESolicitacaoVinculo', dependent: :destroy, inverse_of: :e_solicitacao
-  has_many :ofertas, class_name: 'EOferta', dependent: :destroy, inverse_of: :e_solicitacao
-  has_many :operacoes, class_name: 'EOperacao', dependent: :destroy, inverse_of: :e_solicitacao
+  # Ordem fixa pela criação: "Operação 2" continua sendo a 2 depois de digitada (MAN-02).
+  has_many :ofertas, -> { order(:id) }, class_name: 'EOferta', dependent: :destroy, inverse_of: :e_solicitacao
+  has_many :operacoes, -> { order(:id) }, class_name: 'EOperacao', dependent: :destroy, inverse_of: :e_solicitacao
   has_many :pendencias, class_name: 'EPendencia', dependent: :destroy
   has_many :historicos, -> { em_ordem }, class_name: 'EHistorico', as: :registro, dependent: :destroy
   has_many :derivadas, class_name: 'ESolicitacao', foreign_key: :origem_id, dependent: :nullify, inverse_of: :origem

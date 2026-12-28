@@ -1,67 +1,21 @@
 <div class="modern-dashboard">
-  <div class="page-header e_clientes-header">
-    <div class="page-header-content">
-      <div class="breadcrumb-wrapper">
-        <div class="breadcrumb modern-breadcrumb">
-          <a href="/" class="breadcrumb-item">
-            <i data-lucide="home"></i>
-          </a>
-          <span class="breadcrumb-item active">
-            <%= t("activerecord.models.#{ECliente.model_name.i18n_key}.other") %>
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <%= render layout: 'shared/faixa', locals: { caminho: [['Clientes', nil]] } do %>
+    <%= link_to new_e_cliente_path, class: 'btn-ficha-salvar' do %><i class="bi bi-plus-lg"></i> Novo cliente<% end %>
+  <% end %>
   <div class="content-fluid">
-    <!-- SEARCH -->
-    <div class="search-section-fluid">
-      <div class="search-filters-fluid">
-        <%= search_form_for @q, html: { class: "filter-form-fluid", autocomplete: "off" } do |f| %>
-          <div class="search-input-group">
-            <label class="form-label">Buscar Clientes</label>
-            <div class="search-input-wrapper">
-              <i data-lucide="search" class="search-input-icon"></i>
-              <%= f.search_field :nome_completo_or_cpf_cont,
-                    class: "form-input-fluid",
-                    placeholder: "Digite nome ou CPF..." %>
-            </div>
-          </div>
-          <div class="form-actions-fluid">
-            <button type="submit" class="btn btn-primary">
-              <i data-lucide="search"></i> Buscar
-            </button>
-            <% if params[:q].present? %>
-              <%= link_to e_clientes_path, class: "btn btn-secondary" do %>
-                <i data-lucide="x-circle"></i> Limpar
-              <% end %>
-            <% end %>
-          </div>
-        <% end %>
-      </div>
+    <%= render 'shared/notice' %>
+    <div class="lista-topo">
+      <%= search_form_for @q, html: { class: 'busca-linha', autocomplete: 'off' } do |f| %>
+        <%= f.search_field :nome_completo_or_cpf_cont, class: 'form-control', placeholder: 'Nome ou CPF do cliente' %>
+        <button type="submit" class="btn-azul btn-pequeno"><i class="bi bi-search"></i> Buscar</button>
+        <% if params[:q].present? %><%= link_to 'Limpar', e_clientes_path, class: 'btn-claro btn-pequeno' %><% end %>
+      <% end %>
     </div>
-
-    <!-- TABELA -->
     <div class="table-section-fluid">
-      <div class="table-header-fluid">
-        <h3 class="table-title">
-          <i data-lucide="list"></i> Lista de Clientes
-        </h3>
-        <div class="table-actions">
-          <%= link_to new_e_cliente_path, class: "btn btn-new" do %>
-            <i data-lucide="plus"></i> Novo Cliente
-          <% end %>
-        </div>
-      </div>
-
       <div class="table-container-fluid">
         <table class="data-table-fluid">
           <thead>
             <tr>
-              <th class="checkbox-col">
-                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
-              </th>
               <th>Nome</th>
               <th>CPF</th>
               <th>Matrícula</th>
@@ -73,9 +27,6 @@
           <tbody>
             <% @e_clientes.each do |e_cliente| %>
               <tr>
-                <td>
-                  <input type="checkbox" class="e_cliente-checkbox" value="<%= e_cliente.id %>">
-                </td>
                 <td><%= e_cliente.nome_completo %></td>
                 <td><%= e_cliente.cpf_formatado %></td>
                 <td><%= e_cliente.matricula %></td>
@@ -93,12 +44,11 @@
                     <%= link_to edit_e_cliente_path(e_cliente), class: "action-icon", title: "Editar" do %>
                       <i data-lucide="edit"></i>
                     <% end %>
-                    <%= button_to e_cliente_path(e_cliente),
-                          method: :delete,
-                          data: { confirm: "Tem certeza?" },
-                          class: "action-icon danger",
-                          title: "Excluir" do %>
-                      <i data-lucide="trash-2"></i>
+                    <% if current_user.gestao? %>
+                      <%= button_to e_cliente_path(e_cliente), method: :delete, class: "action-icon danger", title: "Excluir",
+                            form: { onsubmit: "return confirm(#{"Excluir o cadastro de #{e_cliente.nome_completo}? Ele vale para todos os vendedores.".to_json})" } do %>
+                        <i data-lucide="trash-2"></i>
+                      <% end %>
                     <% end %>
                   </div>
                 </td>

@@ -193,7 +193,7 @@ class CentralSolicitacoesTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     get root_path
-    assert_includes response.body, 'Fila de solicitações'
+    assert_includes response.body, 'Fila de atendimento'
     assert_not_includes response.body, 'Comissões do Mês'
     assert_not_includes response.body, 'Valor dos Contratos Pagos'
     get e_metas_path

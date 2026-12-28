@@ -49,6 +49,23 @@ class User < ApplicationRecord
     admin? || gerente? || vende?
   end
 
+  # Acesso desativado (ou bloqueado) não entra; o histórico da pessoa continua no sistema.
+  def active_for_authentication?
+    super && g_status_user&.ativo?
+  end
+
+  def inactive_message
+    g_status_user&.ativo? ? super : :acesso_desativado
+  end
+
+  def ativo? = g_status_user&.ativo?
+
+  def funcoes
+    return [g_tipo_usuario&.descricao.to_s.capitalize] if gestao?
+
+    [('Opera' if opera?), ('Vende' if vende?)].compact
+  end
+
   def primeiro_nome
     nome_completo.to_s.split.first.to_s.capitalize
   end

@@ -25,14 +25,14 @@
       <h3 class="step-title">👤 Identificação</h3>
       <div class="row g-3">
         <div class="col-12">
-          <%= f.input :nome_completo, label: "Nome completo", placeholder: "Nome completo do cliente" %>
+          <%= f.input :nome_completo, label: "Nome completo", placeholder: "Nome completo do cliente", input_html: { required: true } %>
         </div>
         <div class="col-md-8">
           <%= f.input :nome_social, label: "Nome social", placeholder: "Nome social (opcional)" %>
         </div>
         <div class="col-md-4">
           <%= f.input :cpf, label: "CPF",
-                input_html: { maxlength: 14, inputmode: "numeric", class: "js-cpf", placeholder: "000.000.000-00",
+                input_html: { maxlength: 14, inputmode: "numeric", class: "js-cpf", placeholder: "000.000.000-00", required: true,
                               value: @e_cliente.cpf_formatado } %>
         </div>
         <div class="col-md-4">

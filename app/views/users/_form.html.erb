@@ -28,7 +28,7 @@
         </div>
         <div class="col-md-4">
           <%= f.input :g_tipo_usuario_id,
-            collection: GTipoUsuario.all,
+            collection: @gestao.tipos,
             label_method: :descricao,
             value_method: :id,
             prompt: "Tipo de usuário",
@@ -36,14 +36,14 @@
         </div>
         <div class="col-md-4" id="campo-empresa">
           <%= f.input :e_empresa_id,
-            collection: EEmpresa.all,
+            collection: @gestao.empresas,
             label_method: :nome_fantasia,
             value_method: :id,
             prompt: "Empresa" %>
         </div>
         <div class="col-md-4">
           <%= f.input :g_status_user_id,
-            collection: GStatusUser.all,
+            collection: GStatusUser.where(codigo: [GStatusUser::ATIVO, GStatusUser::INATIVO]).order(:id),
             label_method: :descricao,
             value_method: :id,
             prompt: "Status" %>

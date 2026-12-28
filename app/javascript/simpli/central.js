@@ -84,11 +84,19 @@
     }
   }
 
+  // Calendário só oferece anos de 1900 a 2100; o servidor confere de novo (MAN-01).
+  function limitarDatas(raiz) {
+    raiz.querySelectorAll('input[type="date"]').forEach((c) => {
+      if (!c.min) c.min = "1900-01-01"
+      if (!c.max) c.max = "2100-12-31"
+    })
+  }
+
   // Quadro trocado pelo Turbo (ex.: depois de Assumir/Responder): prepara os campos novos.
-  document.addEventListener("turbo:frame-load", (e) => { prepararDinheiro(e.target); prepararRepetiveis(e.target) })
+  document.addEventListener("turbo:frame-load", (e) => { prepararDinheiro(e.target); prepararRepetiveis(e.target); limitarDatas(e.target) })
 
   document.addEventListener("DOMContentLoaded", () => {
-    prepararDinheiro(document); prepararRepetiveis(document)
+    prepararDinheiro(document); prepararRepetiveis(document); limitarDatas(document)
     document.querySelectorAll("form.js-nova-solicitacao").forEach((form) => {
       aplicarConvenio(form)
       form.addEventListener("change", (e) => {

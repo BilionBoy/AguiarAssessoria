@@ -73,7 +73,7 @@ class Solicitacao1TelasTest < ActionDispatch::IntegrationTest
 
     get e_contratos_path
     assert_includes response.body, 'R$ 8.680,27'
-    assert_includes response.body, 'Número da Proposta'
+    assert_includes response.body, '>Proposta<'
     assert_includes response.body, 'Pref. PVH'
 
     get root_path

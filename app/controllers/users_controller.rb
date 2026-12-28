@@ -1,10 +1,11 @@
 class UsersController < ApplicationController
-  before_action :set_user, only: %i[edit update destroy]
-  before_action :verify_admin
+  before_action :somente_gestao
+  before_action :set_gestao
+  before_action :set_user, only: %i[edit update alternar_status]
 
   def index
-    @q = User.ransack(params[:q])
-    @pagy, @users = pagy(@q.result.includes(:g_tipo_usuario, :e_empresa))
+    @q = @gestao.visiveis.ransack(params[:q])
+    @pagy, @users = pagy(@q.result.order(:nome_completo), limit: 30)
   end
 
   def new
@@ -12,61 +13,40 @@ class UsersController < ApplicationController
   end
 
   def create
-    @user = User.new(user_params)
-    # A senha foi escolhida pelo admin: o usuário troca no primeiro acesso.
-    @user.must_change_password = true
+    resultado = @gestao.criar(user_params)
+    @user = resultado.registro
+    return redirect_to users_path, notice: 'Usuário cadastrado. No primeiro acesso ele escolhe a própria senha.' if resultado.ok?
 
-    limpar_fks_vazias
-
-    if @user.save
-      redirect_to users_path, notice: 'Usuário cadastrado com sucesso'
-    else
-      render :new, status: :unprocessable_entity
-    end
+    render :new, status: :unprocessable_entity
   end
 
   def edit; end
 
   def update
-    limpar_fks_vazias
-    @user.assign_attributes(user_params)
-    # Admin redefiniu a senha de outra pessoa: ela troca no próximo acesso.
-    @user.must_change_password = true if @user.encrypted_password_changed? && @user != current_user
+    resultado = @gestao.atualizar(@user, user_params)
+    return redirect_to users_path, notice: 'Usuário atualizado' if resultado.ok?
 
-    if @user.save
-      redirect_to users_path, notice: 'Usuário atualizado com sucesso'
-    else
-      render :edit, status: :unprocessable_entity
-    end
+    render :edit, status: :unprocessable_entity
   end
 
-  def destroy
-    @user.destroy
-    redirect_to users_path, notice: 'Usuário removido'
-  rescue ActiveRecord::InvalidForeignKey
-    redirect_to users_path, alert: 'Este usuário tem histórico no sistema. Mude o status para inativo em vez de excluir.'
+  def alternar_status
+    resultado = @gestao.alternar_status(@user)
+    mensagem = resultado.ok? ? "#{@user.primeiro_nome}: acesso #{@user.ativo? ? "reativado" : "desativado"}" : resultado.erro
+    redirect_to users_path, resultado.ok? ? { notice: mensagem } : { alert: mensagem }
   end
 
   private
 
-  def set_user
-    @user = User.find(params[:id])
+  def set_gestao
+    @gestao = Usuarios::Gestao.new(current_user)
   end
 
-  def verify_admin
-    return if current_user&.admin?
-
-    redirect_to root_path, alert: 'Acesso negado'
+  def set_user
+    @user = @gestao.visiveis.find_by(id: params[:id])
+    redirect_to users_path, alert: 'Usuário não encontrado' unless @user
   end
 
   def user_params
-    params.require(:user).permit(:email, :cpf, :nome_completo, :telefone, :g_tipo_usuario_id, :e_empresa_id,
-                                 :g_status_user_id, :password, :password_confirmation,
-                                 :opera, :vende, :ve_comissao_promotora, :gerencia_financeiro, :recebe_comissao_propria)
-  end
-
-  def limpar_fks_vazias
-    @user.g_tipo_usuario_id = nil if @user.g_tipo_usuario_id.blank?
-    @user.e_empresa_id      = nil if @user.e_empresa_id.blank?
+    params.require(:user).permit(*Usuarios::Gestao::CAMPOS)
   end
 end
