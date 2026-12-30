@@ -6,11 +6,14 @@ module Solicitacoes
     REGRAS = {
       'gov_ro' => { vinculo: 'Matrícula', obrigatorio: true, margens: true },
       'pref_pvh' => { vinculo: 'Matrícula', obrigatorio: true, margens: true },
+      'ipam_pvh' => { vinculo: 'Matrícula', obrigatorio: true },
       'inss' => { vinculo: 'NB (número do benefício)', obrigatorio: true, especie: true, varios: true, margens: true },
-      'federal' => { vinculo: 'Matrícula / SIAPE', obrigatorio: false, margens: true },
+      'federal' => { vinculo: 'Matrícula / SIAPE', obrigatorio: true, margens: true, pensionista: true },
       'antecipacao_fgts' => { telefone: true, nascimento: true, bancos: true },
-      'credito_trabalhador' => { telefone: true }
+      'credito_trabalhador' => { telefone: true },
+      'outros' => { vinculo: 'Matrícula (opcional)', obrigatorio: false }
     }.freeze
+    # Convênio novo, fora do catálogo: só a observação explica o pedido.
     SO_OBSERVACAO = { observacao_obrigatoria: true }.freeze
 
     module_function
@@ -32,6 +35,9 @@ module Solicitacoes
         erros.add(:base, "Informe #{regra[:vinculo]}")
       end
       erros.add(:base, 'Informe a espécie do benefício') if regra[:especie] && vinculos.any? { |v| v.especie.blank? }
+      if regra[:pensionista] && vinculos.any? { |v| v.pensionista? && v.instituidor.blank? }
+        erros.add(:base, 'Pensionista: informe o instituidor da pensão')
+      end
       erros.add(:base, 'Informe o telefone do cliente') if regra[:telefone] && solicitacao.telefone_consulta.blank?
       if regra[:nascimento] && solicitacao.e_cliente&.data_nascimento.blank?
         erros.add(:base, 'Informe a data de nascimento')

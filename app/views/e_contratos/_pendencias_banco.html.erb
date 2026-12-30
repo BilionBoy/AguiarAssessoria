@@ -1,0 +1,27 @@
+<% pendencias = @e_contrato.pendencias_bancarias.includes(:responsavel, :aberta_por).to_a %>
+<div class="info-section" id="pendencias-banco">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="section-title mb-0">Pendências do banco</h5>
+    <% if current_user.operador? %>
+      <details class="acao-inline acao-larga abrir-pend">
+        <summary class="btn-claro btn-pequeno"><i class="bi bi-plus-lg"></i> Registrar pendência</summary>
+        <%= form_with url: e_contrato_pendencias_bancarias_path(@e_contrato), method: :post, local: true, class: 'form-pend' do %>
+          <%= select_tag :motivo, options_for_select(EPendenciaBancaria::MOTIVOS.invert), include_blank: 'Motivo', class: 'form-select form-select-sm', required: true %>
+          <div class="chips">
+            <% EPendenciaBancaria::LADOS.each do |codigo, nome| %>
+              <label class="chip-radio"><%= radio_button_tag :lado, codigo, false, required: true, class: 'js-lado' %> <%= nome %><small><%= codigo == 'cliente' ? "#{@e_contrato.user&.primeiro_nome || 'corretor'} resolve" : 'a operação resolve' %></small></label>
+            <% end %>
+          </div>
+          <%= select_tag :responsavel_id, options_from_collection_for_select(User.ativos.where(e_empresa_id: current_user.e_empresa_id).select(&:operador?), :id, :nome_completo, current_user.id), class: 'form-select form-select-sm js-resp-banco', hidden: true %>
+          <%= text_area_tag :detalhe, nil, rows: 2, class: 'form-control form-control-sm', required: true, placeholder: 'O que o banco pediu?' %>
+          <button class="btn-azul btn-pequeno">Registrar e avisar</button>
+        <% end %>
+      </details>
+    <% end %>
+  </div>
+  <% if pendencias.empty? %>
+    <p class="dica mb-0">Nenhuma pendência do banco neste contrato.</p>
+  <% else %>
+    <% pendencias.each do |p| %><%= render 'pendencias_bancarias/item', p: p, voltar: 'contrato', mostrar_contrato: false %><% end %>
+  <% end %>
+</div>

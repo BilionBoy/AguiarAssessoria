@@ -34,6 +34,7 @@ class ESolicitacao < ApplicationRecord
   belongs_to :vendedor, class_name: 'User'
   belongs_to :operador, class_name: 'User', optional: true
   belongs_to :origem, class_name: 'ESolicitacao', optional: true
+  belongs_to :e_lote, optional: true
 
   has_many :vinculos, class_name: 'ESolicitacaoVinculo', dependent: :destroy, inverse_of: :e_solicitacao
   # Ordem fixa pela criação: "Operação 2" continua sendo a 2 depois de digitada (MAN-02).

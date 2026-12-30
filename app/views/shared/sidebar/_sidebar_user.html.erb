@@ -24,7 +24,8 @@
           { path: new_e_solicitacao_path, icon: 'bi-plus-circle-fill', label: 'Nova solicitação' },
           { path: e_solicitacoes_path, icon: 'bi-inboxes-fill', label: current_user.operador? ? 'Solicitações' : 'Minhas solicitações', badge: 'js-badge-correcoes' }
         ] %>
-        <% itens += [{ path: retornos_path, icon: 'bi-telephone-forward', label: 'Retornos', badge: 'js-badge-retornos' }, { path: reativacao_path, icon: 'bi-arrow-repeat', label: 'Reativar simulações' }] if current_user.vende? %>
+        <% itens += [{ path: retornos_path, icon: 'bi-telephone-forward', label: 'Retornos', badge: 'js-badge-retornos' }, { path: reativacao_path, icon: 'bi-arrow-repeat', label: 'Reativar simulações' }, { path: lotes_path, icon: 'bi-list-check', label: 'Lotes de CPFs' }] if current_user.vende? %>
+        <% itens << { path: pendencias_bancarias_path, icon: 'bi-bank2', label: 'Pendências do banco', badge: 'js-badge-banco' } %>
         <% itens << { path: minhas_comissoes_path, icon: 'bi-wallet2', label: 'Minhas comissões' } if current_user.vende? %>
         <% itens << { path: financeiro_path, icon: 'bi-cash-coin', label: 'Financeiro' } if current_user.financeiro? %>
         <% itens.each do |item| %>

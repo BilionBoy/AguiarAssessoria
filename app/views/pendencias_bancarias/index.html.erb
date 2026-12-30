@@ -1,0 +1,23 @@
+<%= render layout: 'shared/faixa', locals: { caminho: [['Pendências do banco', nil]] } do %><% end %>
+<div class="central central-estreita">
+  <%= render 'shared/notice' %>
+  <div class="d-flex gap-2 flex-wrap align-items-center mb-3">
+    <div class="abas">
+      <%= link_to 'Em aberto', pendencias_bancarias_path(request.query_parameters.merge(ver: nil)), class: (@ver == 'abertas' ? 'ativa' : nil) %>
+      <%= link_to 'Resolvidas', pendencias_bancarias_path(request.query_parameters.merge(ver: 'resolvidas')), class: (@ver == 'resolvidas' ? 'ativa' : nil) %>
+    </div>
+    <% if current_user.operador? %>
+      <div class="abas">
+        <%= link_to 'Todas', pendencias_bancarias_path(request.query_parameters.merge(minhas: nil)), class: (params[:minhas].blank? ? 'ativa' : nil) %>
+        <%= link_to 'Comigo', pendencias_bancarias_path(request.query_parameters.merge(minhas: 1)), class: (params[:minhas].present? ? 'ativa' : nil) %>
+      </div>
+    <% end %>
+  </div>
+  <% if @pendencias.empty? %>
+    <div class="cartao vazio-amigavel"><i class="bi bi-check2-circle"></i><p><%= @ver == 'abertas' ? 'Nenhuma pendência do banco em aberto.' : 'Nada resolvido ainda.' %></p></div>
+  <% else %>
+    <div class="cartao">
+      <% @pendencias.each do |p| %><%= render 'item', p: p, voltar: nil, mostrar_contrato: true %><% end %>
+    </div>
+  <% end %>
+</div>

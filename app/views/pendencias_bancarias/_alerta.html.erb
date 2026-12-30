@@ -1,0 +1,7 @@
+<% comigo = EPendenciaBancaria.where(e_empresa_id: current_user.e_empresa_id, responsavel_id: current_user.id, status: 'aberta').count %>
+<% if comigo.positive? %>
+  <%= link_to pendencias_bancarias_path(minhas: (1 if current_user.operador?)), class: 'aviso-vermelho d-flex align-items-center gap-2 text-decoration-none' do %>
+    <i class="bi bi-bank"></i> <strong><%= pluralize(comigo, 'pendência do banco', plural: 'pendências do banco') %> esperando você</strong>
+    <i class="bi bi-chevron-right ms-auto"></i>
+  <% end %>
+<% end %>

@@ -1,0 +1,51 @@
+<% c = @lote.contagem; prontos = c['pronto'].to_i; enviados = c['enviado'].to_i; resolver = c.except('pronto', 'enviado').values.sum %>
+<%= render layout: 'shared/faixa', locals: { caminho: [['Lotes de CPFs', lotes_path], ["Lote ##{@lote.numero} · #{@lote.g_orgao.descricao}", nil]] } do %><% end %>
+<div class="central central-estreita">
+  <%= render 'shared/notice' %>
+  <%= render 'passos', atual: prontos.zero? && enviados.positive? ? 4 : (enviados.positive? ? 3 : 2) %>
+
+  <div class="cartao lote-resumo">
+    <div class="lote-numeros">
+      <div><strong><%= prontos %></strong><span><%= prontos == 1 ? 'pronto' : 'prontos' %></span></div>
+      <div><strong><%= enviados %></strong><span>na fila</span></div>
+      <div class="<%= 'atencao' if resolver.positive? %>"><strong><%= resolver %></strong><span>para resolver</span></div>
+    </div>
+    <% if prontos.positive? %>
+      <%= button_to enviar_lote_path(@lote), method: :post, class: 'btn-ficha-salvar', form: { onsubmit: "this.querySelector('button').disabled = true" } do %>
+        <i class="bi bi-send"></i> Enviar <%= prontos %> para a fila
+      <% end %>
+    <% elsif enviados.positive? && resolver.zero? %>
+      <span class="aviso-verde mb-0">Tudo na fila.</span>
+    <% end %>
+  </div>
+  <% if @lote.observacao %><p class="dica">Observação em todos os pedidos: <%= @lote.observacao %></p><% end %>
+
+  <div class="cartao">
+    <% @itens.each do |i| %>
+      <div class="lote-linha status-<%= i.status %>" id="linha-<%= i.id %>">
+        <div class="lote-cpf"><span class="dica">#<%= i.linha %></span> <%= i.cpf_formatado %></div>
+        <div class="lote-dados">
+          <div><%= i.nome.presence || '-' %><% if i.identificador %> <span class="dica">· <%= i.identificador %></span><% end %></div>
+          <% if i.mensagem %><div class="lote-msg"><%= i.mensagem %></div><% end %>
+        </div>
+        <div class="lote-acao">
+          <% if i.enviado? %>
+            <%= link_to "Pedido ##{i.e_solicitacao.numero}", e_solicitacao_path(i.e_solicitacao), class: 'selo selo-respondida' %>
+          <% elsif i.corrigivel? %>
+            <details class="acao-inline acao-larga">
+              <summary class="btn-claro btn-pequeno"><i class="bi bi-pencil"></i> Completar</summary>
+              <%= form_with url: lote_item_path(@lote, i), method: :patch, local: true do %>
+                <%= text_field_tag :nome, i.nome, class: 'form-control form-control-sm', placeholder: 'Nome' %>
+                <% if @regra[:vinculo] %><%= text_field_tag :identificador, i.identificador, class: 'form-control form-control-sm', placeholder: @regra[:vinculo] %><% end %>
+                <% if @regra[:especie] %><%= text_field_tag :especie, i.especie, class: 'form-control form-control-sm', placeholder: 'Espécie' %><% end %>
+                <button class="btn-azul btn-pequeno">Conferir</button>
+              <% end %>
+            </details>
+          <% else %>
+            <span class="selo <%= i.status == 'pronto' ? 'selo-neutro' : 'selo-cancelada' %>"><%= i.status_nome %></span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

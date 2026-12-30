@@ -1,0 +1,5 @@
+<ol class="passos">
+  <% ['Colar os CPFs', 'Conferir', 'Enviar para a fila'].each_with_index do |nome, i| %>
+    <li class="<%= 'feito' if i + 1 < atual %> <%= 'atual' if i + 1 == atual %>"><span><%= i + 1 %></span> <%= nome %></li>
+  <% end %>
+</ol>

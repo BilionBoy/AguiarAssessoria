@@ -5,8 +5,14 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!
   before_action :exigir_troca_de_senha
   before_action :somente_operador
+  rescue_from ActiveRecord::RecordNotFound, with: :registro_nao_encontrado
 
   private
+
+  # Registro de outra pessoa ou que não existe: volta com aviso, sem página de erro.
+  def registro_nao_encontrado
+    redirect_back fallback_location: root_path, alert: 'Não encontrado ou sem acesso a este registro'
+  end
 
   # Usuário com senha definida por outra pessoa (cadastro ou redefinição pelo
   # admin) não usa o sistema até escolher a própria senha. As telas do Devise

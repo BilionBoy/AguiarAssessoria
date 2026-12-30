@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -160,6 +160,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
     t.index ["g_cidade_id"], name: "index_e_empresas_on_g_cidade_id"
   end
 
+  create_table "e_expedientes", force: :cascade do |t|
+    t.bigint "e_empresa_id", null: false
+    t.string "hora_inicio", default: "08:00", null: false
+    t.string "hora_fim", default: "19:00", null: false
+    t.boolean "sabado", default: false, null: false
+    t.boolean "domingo", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e_empresa_id"], name: "index_e_expedientes_on_e_empresa_id", unique: true
+  end
+
   create_table "e_fechamento_itens", force: :cascade do |t|
     t.bigint "e_fechamento_id", null: false
     t.string "tipo", null: false
@@ -205,6 +216,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
     t.index ["user_id"], name: "index_e_historicos_on_user_id"
   end
 
+  create_table "e_lote_itens", force: :cascade do |t|
+    t.bigint "e_lote_id", null: false
+    t.bigint "e_solicitacao_id"
+    t.integer "linha", null: false
+    t.string "cpf", null: false
+    t.string "nome"
+    t.string "identificador"
+    t.string "especie"
+    t.string "status", default: "pronto", null: false
+    t.string "mensagem"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e_lote_id", "cpf"], name: "index_e_lote_itens_on_e_lote_id_and_cpf", unique: true
+    t.index ["e_lote_id"], name: "index_e_lote_itens_on_e_lote_id"
+    t.index ["e_solicitacao_id"], name: "index_e_lote_itens_on_e_solicitacao_id"
+  end
+
+  create_table "e_lotes", force: :cascade do |t|
+    t.bigint "e_empresa_id", null: false
+    t.bigint "vendedor_id", null: false
+    t.bigint "g_orgao_id", null: false
+    t.text "observacao"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e_empresa_id"], name: "index_e_lotes_on_e_empresa_id"
+    t.index ["g_orgao_id"], name: "index_e_lotes_on_g_orgao_id"
+    t.index ["vendedor_id"], name: "index_e_lotes_on_vendedor_id"
+  end
+
   create_table "e_metas", force: :cascade do |t|
     t.bigint "e_empresa_id", null: false
     t.bigint "user_id"
@@ -218,6 +259,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
     t.datetime "updated_at", null: false
     t.index ["e_empresa_id"], name: "index_e_metas_on_e_empresa_id"
     t.index ["user_id"], name: "index_e_metas_on_user_id"
+  end
+
+  create_table "e_modos_especiais", force: :cascade do |t|
+    t.bigint "e_empresa_id", null: false
+    t.bigint "criado_por_id", null: false
+    t.bigint "encerrado_por_id"
+    t.string "motivo", null: false
+    t.bigint "g_orgao_ids", default: [], null: false, array: true
+    t.datetime "inicio_em", null: false
+    t.datetime "fim_em", null: false
+    t.string "hora_inicio", null: false
+    t.string "hora_fim", null: false
+    t.boolean "sabado", default: true, null: false
+    t.boolean "domingo", default: false, null: false
+    t.datetime "encerrado_em"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["criado_por_id"], name: "index_e_modos_especiais_on_criado_por_id"
+    t.index ["e_empresa_id"], name: "index_e_modos_especiais_on_e_empresa_id"
+    t.index ["encerrado_por_id"], name: "index_e_modos_especiais_on_encerrado_por_id"
   end
 
   create_table "e_movimentos_corretor", force: :cascade do |t|
@@ -299,6 +360,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
     t.index ["solicitada_por_id"], name: "index_e_pendencias_on_solicitada_por_id"
   end
 
+  create_table "e_pendencias_bancarias", force: :cascade do |t|
+    t.bigint "e_empresa_id", null: false
+    t.bigint "e_contrato_id", null: false
+    t.bigint "aberta_por_id", null: false
+    t.bigint "responsavel_id", null: false
+    t.bigint "resolvida_por_id"
+    t.string "motivo", null: false
+    t.string "lado", null: false
+    t.text "detalhe", null: false
+    t.text "resposta"
+    t.string "status", default: "aberta", null: false
+    t.datetime "respondida_em"
+    t.datetime "resolvida_em"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["aberta_por_id"], name: "index_e_pendencias_bancarias_on_aberta_por_id"
+    t.index ["e_contrato_id"], name: "index_e_pendencias_bancarias_on_e_contrato_id"
+    t.index ["e_empresa_id"], name: "index_e_pendencias_bancarias_on_e_empresa_id"
+    t.index ["resolvida_por_id"], name: "index_e_pendencias_bancarias_on_resolvida_por_id"
+    t.index ["responsavel_id", "status"], name: "index_e_pendencias_bancarias_on_responsavel_id_and_status"
+    t.index ["responsavel_id"], name: "index_e_pendencias_bancarias_on_responsavel_id"
+  end
+
   create_table "e_retornos", force: :cascade do |t|
     t.bigint "e_empresa_id", null: false
     t.bigint "e_solicitacao_id", null: false
@@ -329,6 +413,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
     t.decimal "margem_beneficio", precision: 12, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "pensionista", default: false, null: false
+    t.string "instituidor"
     t.index ["e_solicitacao_id"], name: "index_e_solicitacao_vinculos_on_e_solicitacao_id"
   end
 
@@ -354,9 +440,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "classificacao"
+    t.bigint "e_lote_id"
     t.index ["classificacao"], name: "index_e_solicitacoes_on_classificacao"
     t.index ["e_cliente_id"], name: "index_e_solicitacoes_on_e_cliente_id"
     t.index ["e_empresa_id"], name: "index_e_solicitacoes_on_e_empresa_id"
+    t.index ["e_lote_id"], name: "index_e_solicitacoes_on_e_lote_id"
     t.index ["g_orgao_id"], name: "index_e_solicitacoes_on_g_orgao_id"
     t.index ["operador_id"], name: "index_e_solicitacoes_on_operador_id"
     t.index ["origem_id"], name: "index_e_solicitacoes_on_origem_id"
@@ -567,6 +655,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
   add_foreign_key "e_contratos", "users", column: "digitador_id"
   add_foreign_key "e_contratos", "users", column: "status_atualizado_por_id"
   add_foreign_key "e_empresas", "g_cidades"
+  add_foreign_key "e_expedientes", "e_empresas"
   add_foreign_key "e_fechamento_itens", "e_contratos"
   add_foreign_key "e_fechamento_itens", "e_fechamentos"
   add_foreign_key "e_fechamento_itens", "e_movimentos_corretor", column: "e_movimento_corretor_id"
@@ -575,8 +664,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
   add_foreign_key "e_fechamentos", "users", column: "criado_por_id"
   add_foreign_key "e_fechamentos", "users", column: "pago_por_id"
   add_foreign_key "e_historicos", "users"
+  add_foreign_key "e_lote_itens", "e_lotes"
+  add_foreign_key "e_lote_itens", "e_solicitacoes"
+  add_foreign_key "e_lotes", "e_empresas"
+  add_foreign_key "e_lotes", "g_orgaos"
+  add_foreign_key "e_lotes", "users", column: "vendedor_id"
   add_foreign_key "e_metas", "e_empresas"
   add_foreign_key "e_metas", "users"
+  add_foreign_key "e_modos_especiais", "e_empresas"
+  add_foreign_key "e_modos_especiais", "users", column: "criado_por_id"
+  add_foreign_key "e_modos_especiais", "users", column: "encerrado_por_id"
   add_foreign_key "e_movimentos_corretor", "e_contratos"
   add_foreign_key "e_movimentos_corretor", "e_empresas"
   add_foreign_key "e_movimentos_corretor", "users"
@@ -596,6 +693,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
   add_foreign_key "e_pendencias", "e_solicitacoes"
   add_foreign_key "e_pendencias", "users", column: "respondida_por_id"
   add_foreign_key "e_pendencias", "users", column: "solicitada_por_id"
+  add_foreign_key "e_pendencias_bancarias", "e_contratos"
+  add_foreign_key "e_pendencias_bancarias", "e_empresas"
+  add_foreign_key "e_pendencias_bancarias", "users", column: "aberta_por_id"
+  add_foreign_key "e_pendencias_bancarias", "users", column: "resolvida_por_id"
+  add_foreign_key "e_pendencias_bancarias", "users", column: "responsavel_id"
   add_foreign_key "e_retornos", "e_empresas"
   add_foreign_key "e_retornos", "e_solicitacoes"
   add_foreign_key "e_retornos", "users", column: "criado_por_id"
@@ -604,6 +706,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
   add_foreign_key "e_solicitacao_vinculos", "e_solicitacoes"
   add_foreign_key "e_solicitacoes", "e_clientes"
   add_foreign_key "e_solicitacoes", "e_empresas"
+  add_foreign_key "e_solicitacoes", "e_lotes"
   add_foreign_key "e_solicitacoes", "e_solicitacoes", column: "origem_id"
   add_foreign_key "e_solicitacoes", "g_orgaos"
   add_foreign_key "e_solicitacoes", "users", column: "operador_id"

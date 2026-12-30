@@ -1,0 +1,4 @@
+<% modo = EModoEspecial.vigentes.where(e_empresa_id: current_user.e_empresa_id).recentes.first %>
+<% if modo %>
+  <div class="aviso-especial"><i class="bi bi-lightning-charge-fill"></i> <strong><%= modo.motivo %></strong> · horário especial até <%= l(modo.fim_em.to_date, format: '%d/%m') %>: <%= Expediente::Vigente.texto(modo) %></div>
+<% end %>

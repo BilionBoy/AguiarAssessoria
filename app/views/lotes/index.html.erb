@@ -1,0 +1,30 @@
+<%= render layout: 'shared/faixa', locals: { caminho: [['Lotes de CPFs', nil]] } do %>
+  <%= link_to new_lote_path, class: 'btn-ficha-salvar' do %><i class="bi bi-plus-lg"></i> Novo lote<% end %>
+<% end %>
+<div class="central central-estreita">
+  <%= render 'shared/notice' %>
+  <% if @lotes.empty? %>
+    <div class="cartao vazio-amigavel">
+      <i class="bi bi-list-check"></i>
+      <p>Cole vários CPFs de uma vez e o sistema abre uma simulação para cada um.</p>
+      <%= link_to 'Montar o primeiro lote', new_lote_path, class: 'btn-azul btn-pequeno mt-3' %>
+    </div>
+  <% else %>
+    <div class="cartao">
+      <table class="fin-tabela">
+        <thead><tr><th>Lote</th><th>Convênio</th><% if current_user.gestao? %><th>Corretor</th><% end %><th>Situação</th><th></th></tr></thead>
+        <tbody>
+          <% @lotes.each do |l| c = l.contagem; total = c.values.sum; foi = c['enviado'].to_i %>
+            <tr>
+              <td><strong>#<%= l.numero %></strong> <span class="dica"><%= l(l.created_at, format: '%d/%m %H:%M') %></span></td>
+              <td><%= l.g_orgao.descricao %></td>
+              <% if current_user.gestao? %><td><%= l.vendedor.primeiro_nome %></td><% end %>
+              <td><%= foi %> de <%= total %> na fila<% if (total - foi).positive? %> · <span class="texto-atencao"><%= total - foi %> para resolver</span><% end %></td>
+              <td class="text-end"><%= link_to 'Abrir', lote_path(l), class: 'btn-claro btn-pequeno' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

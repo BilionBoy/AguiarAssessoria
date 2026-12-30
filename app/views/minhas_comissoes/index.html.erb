@@ -5,7 +5,7 @@
   <%= render 'shared/notice' %>
   <div class="fin-totais">
     <div><small>A receber no próximo fechamento</small><strong><%= moeda(a_receber.sum(&:comissao_corretor)) %></strong></div>
-    <div><small>Já pago (<%= pluralize(@fechamentos.size, 'fechamento') %>)</small><strong><%= moeda(@fechamentos.sum(&:total_liquido)) %></strong></div>
+    <div><small>Já pago (<%= pluralize(@fechamentos.size, 'fechamento', plural: 'fechamentos') %>)</small><strong><%= moeda(@fechamentos.sum(&:total_liquido)) %></strong></div>
     <% if @saldo.any? %><div><small>Saldo a descontar</small><strong><%= moeda(@saldo.select(&:desconto?).sum(&:saldo)) %></strong></div><% end %>
   </div>
 

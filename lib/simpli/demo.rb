@@ -18,6 +18,7 @@ module Simpli
         contratos_por_status
         financeiro
         crm
+        operacao_fase2
       end
       puts "Demo pronta: #{ESolicitacao.count} pedidos, #{EContrato.count} contratos, senha #{SENHA}"
     end
@@ -25,6 +26,12 @@ module Simpli
     private
 
     def limpar
+      ELoteItem.delete_all
+      ESolicitacao.update_all(e_lote_id: nil)
+      ELote.delete_all
+      EPendenciaBancaria.find_each { |p| p.anexos.purge }
+      EPendenciaBancaria.delete_all
+      EModoEspecial.delete_all
       ERetorno.delete_all
       EFechamentoItem.delete_all
       EFechamento.find_each { |f| f.comprovante.purge }
@@ -91,7 +98,7 @@ module Simpli
         { g_banco_id: banco('Pan'), g_tipo_operacao_id: operacao('cartao_consignado'), prazo: 84, valor_parcela: '95,00', valor_liberado: '2.900,00' }
       ])
 
-      p8 = abrir(@patricia, 'RAIMUNDO NONATO DEMO', federal, minutos: 300, vinculos: [{ identificador: '1122334', margem_disponivel: '610,00' }])
+      @p8 = p8 = abrir(@patricia, 'RAIMUNDO NONATO DEMO', federal, minutos: 300, vinculos: [{ identificador: '1122334', margem_disponivel: '610,00' }])
       Solicitacoes::Assumir.call(p8, @admin)
       Solicitacoes::Responder.call(p8, @admin, resposta: 'Duas operações possíveis.', ofertas: [
         { g_banco_id: banco('Banco do Brasil'), g_tipo_operacao_id: operacao('refinanciamento'), prazo: 96, valor_parcela: '310,00', valor_liberado: '9.200,00' },
@@ -219,6 +226,30 @@ module Simpli
       ok!(Retornos::Atualizar.call(usuario: @patricia, retorno: cancelado, acao: 'cancelar'))
       metas = { @carlos.id => '40.000,00', @juliana.id => '20.000,00', @marcos.id => '25.000,00', @irma.id => '10.000,00', 'empresa' => '150.000,00' }
       ok!(Metas::Definir.call(usuario: @gerente, mes: Date.current, valores: metas))
+    end
+
+    # Lote em cada passo, pendência do banco em cada situação, modo especial ligado e pensionista no Federal (respostas 12 a 15).
+    def operacao_fase2
+      @p8.vinculos.first&.update!(pensionista: true, instituidor: 'JOSÉ NONATO DEMO (matr. 7788)')
+      aberto = ESolicitacao.abertas.where(g_orgao: orgao('gov_ro')).first
+      texto = ["#{cpf(501)}; ROSA LOTE EXEMPLO; 300501501", "#{cpf(502)}; PEDRO LOTE FICTÍCIO; 300502502",
+               "#{cpf(503)}; SEM MATRÍCULA DEMO", '123.456.789-00', aberto&.e_cliente&.cpf].compact.join("\n")
+      lote = ok!(Lotes::Montar.call(usuario: @carlos, g_orgao_id: orgao('gov_ro').id, texto: texto, observacao: 'Campanha de aumento de margem'))
+      ok!(Lotes::Enviar.call(usuario: @carlos, lote: lote))
+      ok!(Lotes::Montar.call(usuario: @juliana, g_orgao_id: orgao('pref_pvh').id, texto: "#{cpf(504)}; LÚCIA CONFERIR DEMO; 77001\n#{cpf(505)}; ÍTALO CONFERIR DEMO; 77002"))
+
+      contratos = EContrato.where('numero_contrato LIKE ?', 'DEMO-%').where.not(user_id: nil).order(:id).to_a
+      ok!(PendenciasBancarias::Abrir.call(usuario: @irma, contrato: contratos[0], dados: { motivo: 'biometria', lado: 'cliente', detalhe: 'Banco pediu nova selfie com documento na mão.' }))
+      b = ok!(PendenciasBancarias::Abrir.call(usuario: @gerente, contrato: contratos[1], dados: { motivo: 'margem', lado: 'banco', responsavel_id: @irma.id, detalhe: 'Averbação recusada: conferir margem no portal.' }))
+      ok!(PendenciasBancarias::Atualizar.responder(usuario: @irma, pendencia: b, resposta: 'Margem liberada no portal; reenviado ao banco.'))
+      c = ok!(PendenciasBancarias::Abrir.call(usuario: @irma, contrato: contratos[2], dados: { motivo: 'conta', lado: 'cliente', detalhe: 'Conta informada é poupança; banco pede conta corrente.' }))
+      ok!(PendenciasBancarias::Atualizar.responder(usuario: c.responsavel, pendencia: c, resposta: 'Cliente mandou a conta corrente.'))
+      ok!(PendenciasBancarias::Atualizar.resolver(usuario: @irma, pendencia: c))
+
+      EExpediente.da_empresa(@empresa.id).update!(hora_inicio: '08:00', hora_fim: '19:00', sabado: false, domingo: false)
+      antigo = ok!(Expediente::Configurar.ativar_especial(usuario: @gerente, dados: { motivo: 'Aumento de margem INSS', inicio: (Date.current - 40).iso8601, fim: (Date.current - 30).iso8601, hora_inicio: '07:00', hora_fim: '21:00', sabado: '1', g_orgao_ids: [orgao('inss').id] }))
+      antigo.update!(encerrado_em: antigo.fim_em - 2.days, encerrado_por: @gerente)
+      ok!(Expediente::Configurar.ativar_especial(usuario: @gerente, dados: { motivo: 'Aumento de margem Gov. RO', inicio: Date.current.iso8601, fim: (Date.current + 5).iso8601, hora_inicio: '07:00', hora_fim: '22:00', sabado: '1', g_orgao_ids: [orgao('gov_ro').id] }))
     end
 
     def ok!(resultado) = resultado.ok? ? resultado.registro : raise("demo: #{resultado.erro}")

@@ -1,12 +1,14 @@
 <div class="modern-dashboard">
   <div class="content home-compacta" style="padding: 20px 20px;">
     <%= render 'shared/notice' %>
+    <%= render 'expediente/aviso' %>
+    <%= render 'pendencias_bancarias/alerta' %>
     <%= render 'retornos/lembrete' %>
     <%= render 'central' %>
     <% if current_user.gestao? %>
       <%= link_to e_metas_path, class: 'cartao resumo-mes' do %>
         <span class="acomp-rotulo p-0"><%= l(Date.current, format: '%B').capitalize %></span>
-        <span><strong><%= moeda(@realizado_mes) %></strong> pagos ao cliente em <%= pluralize(@contratos_mes, 'contrato') %></span>
+        <span><strong><%= moeda(@realizado_mes) %></strong> pagos ao cliente em <%= pluralize(@contratos_mes, 'contrato', plural: 'contratos') %></span>
         <% if @meta_mes.positive? %><span><strong><%= @percentual_metas.to_i %>%</strong> da meta</span><% end %>
         <span><strong><%= moeda(@comissoes_mes) %></strong> de comissão recebida</span>
         <i class="bi bi-chevron-right ms-auto"></i>

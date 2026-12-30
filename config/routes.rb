@@ -44,6 +44,19 @@ Rails.application.routes.draw do
       patch :atualizar_status
     end
     collection { get :andamento }
+    resources :pendencias_bancarias, path: 'pendencias-banco', only: :create
+  end
+  # Operação (Fase 2, respostas 12 a 15)
+  resources :pendencias_bancarias, path: 'pendencias-banco', only: :index
+  patch 'pendencias-banco/:id/responder', to: 'pendencias_bancarias#responder', as: :responder_pendencia_bancaria
+  patch 'pendencias-banco/:id/resolver', to: 'pendencias_bancarias#resolver', as: :resolver_pendencia_bancaria
+  resources :lotes, only: %i[index new create show] do
+    member { post :enviar }
+  end
+  patch 'lotes/:lote_id/itens/:id', to: 'lote_itens#update', as: :lote_item
+  resource :expediente, controller: 'expediente', only: %i[show update] do
+    post :especial
+    patch 'especial/:modo_id/encerrar', action: :encerrar, as: :encerrar
   end
 
   # Central de solicitações (ADR-001)

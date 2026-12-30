@@ -248,3 +248,49 @@
 .resumo-mes { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; text-decoration: none; color: #334155; font-size: 13.5px; }
 .resumo-mes strong { color: #071c47; }
 .resumo-mes:hover { border-color: #cbd5e1; }
+
+/* Operação (Fase 2, respostas 12 a 15) */
+.passos { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 14px; }
+.passos li { flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; color: #94a3b8; font-weight: 600; font-size: 13px; }
+.passos li span { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #eef2f7; color: #64748b; font-size: 12px; font-weight: 800; }
+.passos li.atual { color: #071c47; border-color: #071c47; }
+.passos li.atual span { background: #071c47; color: #fff; }
+.passos li.feito { color: #334155; }
+.passos li.feito span { background: #e7f6ec; color: #166534; }
+.lote-resumo { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lote-numeros { display: flex; gap: 28px; }
+.lote-numeros div { display: flex; flex-direction: column; }
+.lote-numeros strong { font-size: 24px; font-weight: 800; color: #071c47; line-height: 1.1; }
+.lote-numeros span { font-size: 12px; color: #475569; font-weight: 600; }
+.lote-numeros .atencao strong { color: #b91c1c; }
+.lote-linha { display: grid; grid-template-columns: 170px 1fr auto; gap: 12px; align-items: center; padding: 10px 2px; border-top: 1px solid #f1f5f9; font-size: 13.5px; }
+.lote-linha:first-child { border-top: 0; }
+.lote-cpf { font-variant-numeric: tabular-nums; font-weight: 600; color: #071c47; }
+.lote-msg { font-size: 12.5px; color: #b91c1c; font-weight: 600; }
+.lote-linha.status-pronto .lote-msg { color: #475569; }
+.texto-atencao { color: #b91c1c; font-weight: 600; }
+.pend-banco { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+.pend-banco.resolvida { background: #f8fafc; }
+.pend-topo { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.pend-texto { margin-top: 6px; font-size: 13.5px; color: #1e293b; }
+.pend-resposta { margin-top: 8px; padding: 8px 10px; background: #f8fafc; border-radius: 8px; font-size: 13px; }
+.form-pend { flex-direction: column; align-items: stretch !important; min-width: 460px !important; }
+.chip-radio, .chip-check { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; background: #fff; margin: 0; }
+.chip-radio small { display: block; font-weight: 500; color: #64748b; font-size: 11.5px; margin-left: 4px; }
+.chip-radio:has(input:checked), .chip-check:has(input:checked) { border-color: #071c47; background: #f1f5fb; }
+.expediente-linha { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.expediente-linha label { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; color: #334155; font-weight: 600; }
+.expediente-linha .form-control { width: auto; }
+.expediente-linha .check { font-weight: 500; }
+.especial-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.progressivo > summary { list-style: none; cursor: pointer; display: inline-flex; }
+.progressivo > summary::-webkit-details-marker { display: none; }
+.progressivo[open] > summary { display: none; }
+.especial-ativo { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #071c47; border-radius: 10px; padding: 12px 14px; background: #f8fafc; }
+.aviso-especial { border: 1px solid #e2e8f0; border-left: 4px solid #071c47; background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13.5px; color: #334155; }
+.aviso-especial i { color: #071c47; }
+@media (max-width: 900px) {
+  .passos { flex-direction: column; }
+  .lote-linha { grid-template-columns: 1fr; }
+  .form-pend { min-width: 280px !important; }
+}

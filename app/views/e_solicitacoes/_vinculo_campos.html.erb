@@ -11,6 +11,15 @@
       <%= v.text_field :especie, class: 'form-control', placeholder: 'Ex.: 41 - Aposentadoria por idade' %>
     </div>
   </div>
+  <div class="row g-3 mt-1 js-campo js-pensao" data-campo="pensionista">
+    <div class="col-md-5 d-flex align-items-end">
+      <label class="d-flex gap-2 align-items-center mb-2"><%= v.check_box :pensionista, class: 'form-check-input m-0 js-pensionista' %> É pensionista</label>
+    </div>
+    <div class="col-md-7 js-instituidor"<% unless v.object.pensionista? %> hidden<% end %>>
+      <label>Instituidor da pensão *</label>
+      <%= v.text_field :instituidor, class: 'form-control', placeholder: 'Nome ou matrícula de quem instituiu a pensão' %>
+    </div>
+  </div>
   <div class="row g-3 mt-1 js-campo" data-campo="margens">
     <div class="col-md-4">
       <label>Margem disponível</label>

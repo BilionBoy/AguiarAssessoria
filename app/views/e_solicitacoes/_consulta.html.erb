@@ -9,7 +9,8 @@
         <% s.vinculos.each do |v| %>
           <tr>
             <td><strong><%= v.identificador.presence || '-' %></strong>
-              <% if v.identificador.present? %><button type="button" class="btn-claro btn-pequeno js-copiar" data-texto="<%= v.identificador %>">copiar</button><% end %></td>
+              <% if v.identificador.present? %><button type="button" class="btn-claro btn-pequeno js-copiar" data-texto="<%= v.identificador %>">copiar</button><% end %>
+              <% if v.pensionista? %><div class="dica mt-1">Pensionista · instituidor: <%= v.instituidor %></div><% end %></td>
             <% if regra[:especie] %><td><%= v.especie %></td><% end %>
             <% [v.margem_disponivel, v.margem_cartao, v.margem_beneficio].each do |m| %>
               <td><%= m.nil? ? content_tag(:span, 'não informada', class: 'fraco') : moeda(m) %></td>

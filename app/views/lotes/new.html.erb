@@ -1,0 +1,26 @@
+<%= render layout: 'shared/faixa', locals: { caminho: [['Lotes de CPFs', lotes_path], ['Novo lote', nil]] } do %><% end %>
+<div class="central central-estreita">
+  <%= render 'shared/notice' %>
+  <%= render 'passos', atual: 1 %>
+  <%= form_with url: lotes_path, method: :post, local: true, class: 'cartao lote-form' do %>
+    <label class="form-label fw-semibold">Convênio</label>
+    <%= select_tag :g_orgao_id, options_from_collection_for_select(@convenios, :id, :descricao, params[:g_orgao_id]), include_blank: 'Escolha', class: 'form-select mb-3', required: true, style: 'max-width: 320px' %>
+
+    <label class="form-label fw-semibold">CPFs, um por linha</label>
+    <%= text_area_tag :texto, params[:texto], rows: 10, class: 'form-control font-monospace js-lote-texto', required: true,
+          placeholder: "123.456.789-09; MARIA DA SILVA; 300123456\n987.654.321-00\n..." %>
+    <div class="d-flex justify-content-between mt-1">
+      <span class="dica">CPF; nome; matrícula ou NB; espécie (INSS). Só o CPF já basta para cliente cadastrado. Pode colar do Excel.</span>
+      <span class="dica js-lote-contador"></span>
+    </div>
+
+    <label class="form-label fw-semibold mt-3">Observação para a operação <span class="dica">(opcional, vai em todos os pedidos)</span></label>
+    <%= text_field_tag :observacao, params[:observacao], class: 'form-control', maxlength: 250, placeholder: 'Ex.: campanha de aumento de margem' %>
+
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn-ficha-salvar"><i class="bi bi-arrow-right"></i> Conferir</button>
+      <%= link_to 'Voltar', lotes_path, class: 'btn-claro' %>
+    </div>
+    <p class="dica mt-2 mb-0">Nada vai para a fila agora. No próximo passo você vê linha por linha antes de enviar.</p>
+  <% end %>
+</div>

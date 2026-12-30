@@ -26,7 +26,7 @@
     <% ['Atrasados', 'Hoje', 'Próximos dias'].each do |titulo| %>
       <% next unless grupos[titulo] %>
       <div class="cartao">
-        <div class="cartao-titulo"><span><%= titulo %></span><span class="dica"><%= pluralize(grupos[titulo].size, 'retorno') %></span></div>
+        <div class="cartao-titulo"><span><%= titulo %></span><span class="dica"><%= pluralize(grupos[titulo].size, 'retorno', plural: 'retornos') %></span></div>
         <% grupos[titulo].each do |r| %>
           <div class="agenda-item<%= ' atrasado' if r.atrasado? %>">
             <div class="agenda-quando"><%= quando_retorno(r.agendado_para) %><% if r.atrasado? %><small>atrasado</small><% end %></div>

@@ -136,6 +136,28 @@
   document.addEventListener("input", (e) => { const f = e.target.closest("form.js-fechamento"); if (f) totaisFechamento(f) })
   document.addEventListener("change", (e) => { const f = e.target.closest("form.js-fechamento"); if (f) totaisFechamento(f) })
 
+  // Pendência do banco: escolher operador só quando é o banco que resolve.
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches(".js-lado")) return
+    const sel = e.target.closest("form").querySelector(".js-resp-banco")
+    if (sel) sel.hidden = e.target.value !== "banco"
+  })
+  // Lote: conta as linhas enquanto cola.
+  document.addEventListener("input", (e) => {
+    if (!e.target.matches(".js-lote-texto")) return
+    const n = e.target.value.split("\n").filter((l) => l.trim()).length
+    const c = document.querySelector(".js-lote-contador")
+    if (c) c.textContent = n ? `${n} ${n === 1 ? "linha" : "linhas"}` : ""
+  })
+
+  // Pensionista do Federal: o instituidor aparece só quando marcado.
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches(".js-pensionista")) return
+    const caixa = e.target.closest(".js-pensao").querySelector(".js-instituidor")
+    caixa.hidden = !e.target.checked
+    if (e.target.checked) caixa.querySelector("input").focus()
+  })
+
   // Avisa na hora se o arquivo passa de 10 MB, antes de enviar.
   document.addEventListener("change", (e) => {
     const campo = e.target

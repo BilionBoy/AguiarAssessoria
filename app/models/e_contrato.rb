@@ -16,6 +16,7 @@ class EContrato < ApplicationRecord
   belongs_to :status_atualizado_por, class_name: 'User', optional: true
   belongs_to :g_promotora, optional: true
   has_many :fechamento_itens, class_name: 'EFechamentoItem', dependent: :restrict_with_error
+  has_many :pendencias_bancarias, -> { recentes }, class_name: 'EPendenciaBancaria', dependent: :destroy
   has_many :movimentos_corretor, class_name: 'EMovimentoCorretor', dependent: :restrict_with_error
   has_one :e_operacao, class_name: 'EOperacao', dependent: :nullify
   has_many :historicos, -> { em_ordem }, class_name: 'EHistorico', as: :registro, dependent: :destroy

@@ -9,10 +9,12 @@
       <%= render 'shared/notice' %>
 
       <%= turbo_frame_tag 'lista-pedidos', class: 'd-block', data: { turbo: false, lista: '1', atualiza: request.fullpath } do %>
+      <%= render 'expediente/aviso' %>
+      <%= render 'pendencias_bancarias/alerta' %>
       <%= render 'retornos/lembrete' %>
       <% if @correcoes.any? %>
         <div class="aviso-vermelho">
-          <strong><i class="bi bi-exclamation-triangle-fill"></i> <%= @correcoes.size %> correção(ões) esperando você:</strong>
+          <strong><i class="bi bi-exclamation-triangle-fill"></i> <%= @correcoes.size %> <%= @correcoes.size == 1 ? 'correção' : 'correções' %> esperando você:</strong>
           <% @correcoes.each do |p| %>
             <%= link_to "##{p.e_solicitacao.numero} #{nome_curto(p.e_solicitacao.e_cliente)} (#{p.motivo_nome})", e_solicitacao_path(p.e_solicitacao), style: 'color:#991b1b; text-decoration: underline; margin-left: 8px' %>
           <% end %>

@@ -26,12 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
   }
 
-  // Som só no horário do escritório (seg–sex, 8h–19h); o pedido entra na fila de qualquer jeito.
-  function noHorario() {
-    const d = new Date(); const dia = d.getDay(); const h = d.getHours()
-    return dia >= 1 && dia <= 5 && h >= 8 && h < 19
-  }
-
   function notificar(ev) {
     if (!("Notification" in window) || Notification.permission !== "granted") return
     const n = new Notification(ev.titulo, { body: ev.texto || "", tag: "simpli-" + ev.id, requireInteraction: !!ev.presencial })
@@ -40,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function contadores(c) {
     document.querySelectorAll(".js-badge-fila").forEach((b) => { b.textContent = c.fila > 0 ? c.fila : "" })
+    document.querySelectorAll(".js-badge-banco").forEach((b) => { b.textContent = c.banco > 0 ? c.banco : "" })
     document.querySelectorAll(".js-badge-retornos").forEach((b) => { b.textContent = c.retornos > 0 ? c.retornos : "" })
     document.querySelectorAll(".js-badge-correcoes").forEach((b) => { b.textContent = c.correcoes > 0 ? c.correcoes : "" })
   }
@@ -78,8 +73,8 @@ document.addEventListener("DOMContentLoaded", () => {
       contadores(dados.contadores)
       const eventos = dados.eventos || []
       if (eventos.length) {
-        const presencial = eventos.some((e) => e.presencial)
-        if (presencial && somLigado() && noHorario()) bip(6)
+        // Som só no expediente (normal ou modo especial do convênio); o pedido entra na fila de qualquer jeito.
+        if (somLigado() && eventos.some((e) => e.presencial && e.som)) bip(6)
         eventos.forEach(notificar)
         atualizarFila()
       }

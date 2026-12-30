@@ -28,6 +28,7 @@ module Solicitacoes
         fila: @usuario.operador? ? abertas.livres.count : 0,
         presenciais: @usuario.operador? ? abertas.livres.where(prioridade: 1).count : 0,
         minhas_tarefas: abertas.where(operador_id: @usuario.id).count,
+        banco: EPendenciaBancaria.where(e_empresa_id: @usuario.e_empresa_id, responsavel_id: @usuario.id, status: 'aberta').count,
         retornos: ERetorno.where(e_empresa_id: @usuario.e_empresa_id, responsavel_id: @usuario.id).vencidos.count,
         correcoes: EPendencia.abertas.joins(:e_solicitacao).where(e_solicitacoes: { vendedor_id: @usuario.id }).count
       }
@@ -53,6 +54,7 @@ module Solicitacoes
 
       {
         id: historico.id, acao: historico.acao, presencial: solicitacao.presencial? && historico.acao == 'abriu',
+        som: Expediente::Vigente.aberto?(empresa_id: solicitacao.e_empresa_id, g_orgao_id: solicitacao.g_orgao_id),
         titulo: titulo(historico, solicitacao), texto: historico.descricao,
         url: Rails.application.routes.url_helpers.e_solicitacao_path(solicitacao)
       }

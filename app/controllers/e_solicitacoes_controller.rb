@@ -139,7 +139,7 @@ class ESolicitacoesController < ApplicationController
     params.require(:e_solicitacao).permit(
       :tipo, :g_orgao_id, :presencial, :observacao, :telefone_consulta, :contracheque, :origem_id,
       g_banco_ids: [],
-      vinculos_attributes: %i[identificador especie margem_disponivel margem_cartao margem_beneficio _destroy],
+      vinculos_attributes: %i[identificador especie pensionista instituidor margem_disponivel margem_cartao margem_beneficio _destroy],
       operacoes_attributes: %i[e_oferta_id g_orgao_id g_tipo_operacao_id g_banco_id produto prazo valor_parcela
                                valor_liberado observacao _destroy]
     ).to_h.symbolize_keys

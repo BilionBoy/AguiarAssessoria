@@ -1,0 +1,34 @@
+<% k = p.e_contrato %>
+<div class="pend-banco<%= ' resolvida' unless p.em_aberto? %>">
+  <div class="pend-topo">
+    <div>
+      <strong><%= p.motivo_nome %></strong>
+      <span class="dica">· <%= p.lado_nome.downcase %>, com <%= p.responsavel.primeiro_nome %> · aberta por <%= p.aberta_por.primeiro_nome %> <%= ha_quanto(p.created_at) %></span>
+      <% if mostrar_contrato %><div class="dica mt-0">Proposta <%= k.numero_contrato %> · <%= k.e_cliente&.nome_completo %> · <%= k.g_banco&.nome_fantasia %></div><% end %>
+    </div>
+    <span class="selo <%= { 'aberta' => 'selo-aguardando', 'respondida' => 'selo-em', 'resolvida' => 'selo-respondida' }[p.status] %>"><%= p.status_nome %></span>
+  </div>
+  <div class="pend-texto"><%= p.detalhe %></div>
+  <% if p.resposta %>
+    <div class="pend-resposta"><span class="acomp-rotulo p-0">Resposta</span> <%= p.resposta %>
+      <% p.anexos.each do |a| %><%= link_to a.filename.to_s, rails_blob_path(a, disposition: 'inline'), target: '_blank', class: 'ms-2' %><% end %>
+    </div>
+  <% end %>
+  <% if p.pode_responder?(current_user) || p.pode_resolver?(current_user) %>
+    <div class="agenda-acoes justify-content-start mt-2">
+      <% if p.pode_responder?(current_user) %>
+        <details class="acao-inline acao-larga">
+          <summary class="btn-azul btn-pequeno"><i class="bi bi-reply"></i> Responder</summary>
+          <%= form_with url: responder_pendencia_bancaria_path(p, voltar: voltar), method: :patch, local: true, multipart: true do %>
+            <%= text_field_tag :resposta, nil, class: 'form-control form-control-sm', required: true, placeholder: 'O que foi feito?' %>
+            <%= file_field_tag 'anexos[]', multiple: true, accept: 'image/*,application/pdf', class: 'form-control form-control-sm' %>
+            <button class="btn-azul btn-pequeno">Enviar</button>
+          <% end %>
+        </details>
+      <% end %>
+      <% if p.pode_resolver?(current_user) %>
+        <%= button_to resolver_pendencia_bancaria_path(p), method: :patch, params: { voltar: voltar }, class: 'btn-claro btn-pequeno' do %><i class="bi bi-check2-all"></i> Resolvida<% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
