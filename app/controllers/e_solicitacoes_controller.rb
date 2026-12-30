@@ -17,7 +17,8 @@ class ESolicitacoesController < ApplicationController
   def fila
     @fila = ESolicitacao.where(e_empresa_id: current_user.e_empresa_id).abertas.na_ordem_da_fila
                         .includes(:e_cliente, :g_orgao, :vendedor, :operador, :operacoes, :pendencias)
-    render partial: 'fila', locals: { fila: @fila } if params[:parcial].present?
+    @ver = params[:ver].presence_in(ESolicitacao::RECORTES_FILA.keys)
+    render partial: 'fila', locals: { fila: @fila, ver: @ver } if params[:parcial].present?
   end
 
   # PDF da simulação para o vendedor mandar ao cliente (todas as ofertas ou só uma).

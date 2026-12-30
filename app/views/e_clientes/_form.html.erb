@@ -1,4 +1,4 @@
-<%= simple_form_for @e_cliente, html: { class: "modern-form" }, data: { turbo: false } do |f| %>
+<%= simple_form_for @e_cliente, html: { class: "modern-form", data: { turbo: false, verificar_cpf: verificar_cpf_e_clientes_path, cliente_id: @e_cliente.id } } do |f| %>
   <% if @e_cliente.errors.any? %>
     <div class="alert alert-danger" style="margin-bottom:16px;">
       <strong><%= pluralize(@e_cliente.errors.count, "erro") %> encontrados:</strong>
@@ -25,14 +25,14 @@
       <h3 class="step-title">👤 Identificação</h3>
       <div class="row g-3">
         <div class="col-12">
-          <%= f.input :nome_completo, label: "Nome completo", placeholder: "Nome completo do cliente", input_html: { required: true } %>
+          <%= f.input :nome_completo, label: "Nome completo", placeholder: "Nome completo do cliente", required: true %>
         </div>
         <div class="col-md-8">
           <%= f.input :nome_social, label: "Nome social", placeholder: "Nome social (opcional)" %>
         </div>
         <div class="col-md-4">
-          <%= f.input :cpf, label: "CPF",
-                input_html: { maxlength: 14, inputmode: "numeric", class: "js-cpf", placeholder: "000.000.000-00", required: true,
+          <%= f.input :cpf, label: "CPF", required: true,
+                input_html: { maxlength: 14, inputmode: "numeric", class: "js-cpf", placeholder: "000.000.000-00",
                               value: @e_cliente.cpf_formatado } %>
         </div>
         <div class="col-md-4">
@@ -45,12 +45,10 @@
         </div>
         <div class="col-md-5">
           <%= f.input :data_nascimento,
-                as: :date,
-                start_year: 1900,
-                end_year: Date.today.year,
-                order: [:day, :month, :year],
-                include_blank: true,
-                label: "Data de nascimento" %>
+                as: :string,
+                label: "Data de nascimento",
+                input_html: { type: "date", min: "1900-01-01", max: Date.current.iso8601,
+                              value: @e_cliente.data_nascimento&.iso8601 } %>
         </div>
         <div class="col-md-3 d-flex align-items-end pb-2">
           <%= f.input :alfabetizado, as: :boolean, label: "Alfabetizado?" %>
@@ -415,8 +413,41 @@
       submitBtn.style.display    = step === totalSteps ? "inline-block" : "none";
     }
 
-    nextBtn.onclick = () => { if (currentStep < totalSteps) { currentStep++; showStep(currentStep); } };
+    // Próximo só avança com a etapa válida: obrigatórios, datas no limite e CPF conferido no servidor (FOR-09, MAN-01).
+    const form = nextBtn.closest("form");
+    const cpfInput = form.querySelector(".js-cpf");
+    const visivel = (el) => el.offsetParent !== null && !el.disabled;
+    function primeiroInvalido(passo) {
+      return [...stepContents[passo - 1].querySelectorAll("input, select, textarea")].find((el) => visivel(el) && !el.checkValidity());
+    }
+    async function cpfConfere() {
+      if (!cpfInput || !visivel(cpfInput) || !cpfInput.value.trim()) return true;
+      cpfInput.setCustomValidity("");
+      try {
+        const url = `${form.dataset.verificarCpf}?cpf=${encodeURIComponent(cpfInput.value)}&id=${form.dataset.clienteId || ""}`;
+        const r = await (await fetch(url, { headers: { Accept: "application/json" } })).json();
+        if (!r.ok) { cpfInput.setCustomValidity(r.mensagem); cpfInput.reportValidity(); return false; }
+      } catch (_) { return true; }
+      return true;
+    }
+    cpfInput?.addEventListener("input", () => cpfInput.setCustomValidity(""));
+    nextBtn.onclick = async () => {
+      const ruim = primeiroInvalido(currentStep);
+      if (ruim) { ruim.reportValidity(); return; }
+      if (currentStep === 1 && !(await cpfConfere())) return;
+      if (currentStep < totalSteps) { currentStep++; showStep(currentStep); }
+    };
+    form.addEventListener("submit", (e) => {
+      for (let passo = 1; passo <= totalSteps; passo++) {
+        stepContents[passo - 1].style.display = "block";
+        const ruim = primeiroInvalido(passo);
+        stepContents[passo - 1].style.display = passo === currentStep ? "block" : "none";
+        if (ruim) { e.preventDefault(); currentStep = passo; showStep(passo); ruim.reportValidity(); return; }
+      }
+    });
     prevBtn.onclick = () => { if (currentStep > 1)          { currentStep--; showStep(currentStep); } };
+    const comErro = document.querySelector(".wizard-step-content .is-invalid");
+    if (comErro) currentStep = [...stepContents].findIndex((c) => c.contains(comErro)) + 1;
     showStep(currentStep);
 
     // ===== Convênios condicionais =====

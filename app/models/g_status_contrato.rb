@@ -22,6 +22,8 @@ class GStatusContrato < ApplicationRecord
   validates :descricao, presence: true
   validates :codigo, uniqueness: true, allow_nil: true
 
+  def self.ids_pago = all.select(&:pago?).map(&:id)
+
   def pago?
     codigo == PAGO || (codigo.nil? && descricao.to_s.strip.casecmp?('pago'))
   end

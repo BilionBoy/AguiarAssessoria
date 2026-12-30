@@ -1,9 +1,12 @@
-<% livres = fila.select(&:livre?)
-   grupos = [[1, 'Prioridade 1 · Cliente presencial', 'p1'], [2, 'Prioridade 2 · Digitação', 'p2'], [3, 'Prioridade 3 · Simulação', 'p3']]
+<% ver = local_assigns[:ver]
+   livres = fila.select(&:livre?)
+   grupos = [[1, 'Prioridade 1 · Cliente presencial', 'p1', 'presenciais'], [2, 'Prioridade 2 · Digitação', 'p2', 'digitacoes'], [3, 'Prioridade 3 · Simulação', 'p3', 'simulacoes']]
+   grupos = grupos.select { |g| g[3] == ver } if ver && ver != 'minhas'
+   grupos = [] if ver == 'minhas' 
    minhas = fila.select { |s| s.operador_id == current_user.id }
    outros = fila.select { |s| s.operador_id.present? && s.operador_id != current_user.id }
    aguardando_vendedor = fila.select { |s| s.status == 'aguardando_correcao' } %>
-<% grupos.each do |prioridade, titulo, classe| %>
+<% grupos.each do |prioridade, titulo, classe, _| %>
   <% itens = livres.select { |s| s.prioridade == prioridade } %>
   <div class="fila-grupo <%= classe %>">
     <div class="fila-grupo-titulo"><span><%= titulo %></span><span class="qtd"><%= itens.size %></span></div>
@@ -26,6 +29,7 @@
     <% end %>
   </div>
 <% end %>
+<% if ver.nil? || ver == 'minhas' %>
 <div class="fila-grupo">
   <div class="fila-grupo-titulo"><span>Em atendimento comigo</span><span class="qtd"><%= minhas.size %></span></div>
   <% if minhas.empty? %><div class="fila-vazia">Você não está com nenhum pedido.</div><% end %>
@@ -41,7 +45,8 @@
     </div>
   <% end %>
 </div>
-<% if outros.any? || aguardando_vendedor.any? %>
+<% end %>
+<% if ver.nil? && (outros.any? || aguardando_vendedor.any?) %>
   <div class="fila-grupo">
     <div class="fila-grupo-titulo"><span>Com outros operadores</span><span class="qtd"><%= outros.size %></span></div>
     <% outros.each do |s| %>

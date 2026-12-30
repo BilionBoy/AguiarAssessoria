@@ -19,6 +19,8 @@ class ESolicitacao < ApplicationRecord
   ABERTOS = %w[aguardando em_atendimento aguardando_correcao].freeze
 
   PRIORIDADES = { 1 => 'Presencial', 2 => 'Digitação', 3 => 'Simulação' }.freeze
+  # Recortes da fila abertos pelos atalhos da Home (VIS-03).
+  RECORTES_FILA = { 'presenciais' => 'Presenciais', 'digitacoes' => 'Digitações', 'simulacoes' => 'Simulações', 'minhas' => 'Comigo' }.freeze
 
   belongs_to :e_empresa
   belongs_to :e_cliente

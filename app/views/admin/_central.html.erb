@@ -13,10 +13,10 @@
     <div>
       <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-inboxes"></i></span> Fila agora</div>
       <div class="contadores">
-        <%= link_to fila_e_solicitacoes_path, class: "contador #{'destaque' if p[:presenciais].positive?}" do %><div class="n"><%= p[:presenciais] %></div><div class="t">Presenciais</div><% end %>
-        <%= link_to fila_e_solicitacoes_path, class: 'contador' do %><div class="n"><%= p[:digitacoes] %></div><div class="t">Digitações</div><% end %>
-        <%= link_to fila_e_solicitacoes_path, class: 'contador' do %><div class="n"><%= p[:simulacoes] %></div><div class="t">Simulações</div><% end %>
-        <%= link_to fila_e_solicitacoes_path, class: 'contador' do %><div class="n"><%= p[:minhas_tarefas] %></div><div class="t">Minhas tarefas</div><% end %>
+        <%= link_to fila_e_solicitacoes_path(ver: 'presenciais'), class: "contador #{'destaque' if p[:presenciais].positive?}" do %><div class="n"><%= p[:presenciais] %></div><div class="t">Presenciais</div><% end %>
+        <%= link_to fila_e_solicitacoes_path(ver: 'digitacoes'), class: 'contador' do %><div class="n"><%= p[:digitacoes] %></div><div class="t">Digitações</div><% end %>
+        <%= link_to fila_e_solicitacoes_path(ver: 'simulacoes'), class: 'contador' do %><div class="n"><%= p[:simulacoes] %></div><div class="t">Simulações</div><% end %>
+        <%= link_to fila_e_solicitacoes_path(ver: 'minhas'), class: 'contador' do %><div class="n"><%= p[:minhas_tarefas] %></div><div class="t">Minhas tarefas</div><% end %>
       </div>
     </div>
     <div>

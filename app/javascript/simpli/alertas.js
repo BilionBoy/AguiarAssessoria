@@ -26,10 +26,10 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
   }
 
-  // Som só no horário do escritório (padrão seg–sex, 8h–18h); o pedido entra na fila de qualquer jeito.
+  // Som só no horário do escritório (seg–sex, 8h–19h); o pedido entra na fila de qualquer jeito.
   function noHorario() {
     const d = new Date(); const dia = d.getDay(); const h = d.getHours()
-    return dia >= 1 && dia <= 5 && h >= 8 && h < 18
+    return dia >= 1 && dia <= 5 && h >= 8 && h < 19
   }
 
   function notificar(ev) {

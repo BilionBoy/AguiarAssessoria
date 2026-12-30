@@ -171,3 +171,4 @@
 .home-compacta .stat-value { white-space: nowrap; font-size: 1.2rem; }
 .home-compacta .stat-icon-value { gap: 10px; }
 .card-header form .form-control { min-width: 280px; }
+.js-aviso-pago { font-size: 12px; color: #92400e; margin-top: 4px; }

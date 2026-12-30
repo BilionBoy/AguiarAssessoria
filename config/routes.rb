@@ -53,7 +53,9 @@ Rails.application.routes.draw do
     member { patch :digitar }
   end
   resources :e_empresas
-  resources :e_clientes
+  resources :e_clientes do
+    collection { get :verificar_cpf, defaults: { format: :json } }
+  end
   resources :e_metas
   resources :users, path: 'usuarios', except: %i[show destroy] do
     member { patch :alternar_status }

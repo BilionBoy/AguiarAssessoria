@@ -92,11 +92,31 @@
     })
   }
 
+  // Data de pagamento só com status Pago: some, fica obrigatória e avisa que sai ao salvar (MAN-03).
+  function aplicarPago(sel) {
+    const form = sel.closest("form"); const campo = form && form.querySelector(".js-data-pago")
+    if (!campo) return
+    const pago = (sel.dataset.pagoIds || "").split(",").includes(sel.value)
+    const aviso = form.querySelector(".js-aviso-pago")
+    campo.max = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+    campo.required = pago
+    campo.closest(".js-caixa-pago").style.visibility = pago ? "visible" : "hidden"
+    if (pago) {
+      if (!campo.value && campo.dataset.antes) campo.value = campo.dataset.antes
+      if (aviso) aviso.hidden = true
+    } else if (campo.value) {
+      campo.dataset.antes = campo.value; campo.value = ""
+      if (aviso) { aviso.textContent = `A data de pagamento (${campo.dataset.antes.split("-").reverse().join("/")}) sai ao salvar e fica registrada no histórico.`; aviso.hidden = false }
+    }
+  }
+  function prepararPago(raiz) { raiz.querySelectorAll(".js-status-pago").forEach(aplicarPago) }
+  document.addEventListener("change", (e) => { if (e.target.matches(".js-status-pago")) aplicarPago(e.target) })
+
   // Quadro trocado pelo Turbo (ex.: depois de Assumir/Responder): prepara os campos novos.
-  document.addEventListener("turbo:frame-load", (e) => { prepararDinheiro(e.target); prepararRepetiveis(e.target); limitarDatas(e.target) })
+  document.addEventListener("turbo:frame-load", (e) => { prepararDinheiro(e.target); prepararRepetiveis(e.target); limitarDatas(e.target); prepararPago(e.target) })
 
   document.addEventListener("DOMContentLoaded", () => {
-    prepararDinheiro(document); prepararRepetiveis(document); limitarDatas(document)
+    prepararDinheiro(document); prepararRepetiveis(document); limitarDatas(document); prepararPago(document)
     document.querySelectorAll("form.js-nova-solicitacao").forEach((form) => {
       aplicarConvenio(form)
       form.addEventListener("change", (e) => {

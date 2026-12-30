@@ -36,6 +36,11 @@ class EClientesController < ApplicationController
     end
   end
 
+  def verificar_cpf
+    r = Clientes::VerificarCpf.call(cpf: params[:cpf], ignorar_id: params[:id])
+    render json: { ok: r.ok?, mensagem: r.erro }
+  end
+
   def destroy
     if @e_cliente.destroy
       redirect_to e_clientes_url, notice: t('messages.deleted_successfully')

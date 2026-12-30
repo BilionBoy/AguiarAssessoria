@@ -257,15 +257,16 @@
             value_method: :id,
             prompt: "Status...",
             label: "Status do Contrato",
-            input_html: { class: "form-select" } %>
+            input_html: { class: "form-select js-status-pago", data: { pago_ids: GStatusContrato.ids_pago.join(",") } } %>
+        <div class="dica js-aviso-pago" hidden></div>
       </div>
-      <div class="col-md-3">
+      <div class="col-md-3 js-caixa-pago">
         <%= f.input :data_pagamento,
             as: :string,
             label: "Data de Pagamento",
             required: false,
-            hint: "Só existe com o status Pago. Se o status mudar, a data sai e fica no histórico.",
-            input_html: { class: "form-control", type: "date", value: @e_contrato.data_pagamento&.iso8601 } %>
+            hint: "Data em que o cliente recebeu. Obrigatória com o status Pago.",
+            input_html: { class: "form-control js-data-pago", type: "date", value: @e_contrato.data_pagamento&.iso8601 } %>
       </div>
       <div class="col-md-3">
         <%= f.input :data_cadastro,
