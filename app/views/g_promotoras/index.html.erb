@@ -5,14 +5,14 @@
 <div class="central">
   <%= render 'shared/notice' %>
   <div class="cartao">
-    <table class="table mb-0">
-      <thead><tr><th>Promotora</th><th>Situação</th><th>Contratos</th><th></th></tr></thead>
+    <table class="fin-tabela">
+      <thead><tr><th>Promotora</th><th>Situação</th><th class="num">Contratos</th><th></th></tr></thead>
       <tbody>
         <% @promotoras.each do |p| %>
           <tr>
             <td><strong><%= p.nome %></strong></td>
             <td><%= p.ativa? ? selo_status('respondida', 'Ativa') : selo_status('cancelada', 'Inativa') %></td>
-            <td><%= p.e_contratos.count %></td>
+            <td class="num"><%= p.e_contratos.count %></td>
             <td class="text-end"><%= link_to 'Editar', edit_g_promotora_path(p), class: 'btn-claro btn-pequeno' %></td>
           </tr>
         <% end %>
