@@ -112,11 +112,36 @@
   function prepararPago(raiz) { raiz.querySelectorAll(".js-status-pago").forEach(aplicarPago) }
   document.addEventListener("change", (e) => { if (e.target.matches(".js-status-pago")) aplicarPago(e.target) })
 
+  // Prévia da comissão do corretor: promotora × repasse, arredondado só no fim (resposta 3).
+  const numero = (t) => { const v = String(t || "").replace(/[^\d,.-]/g, ""); if (!v) return null; return parseFloat(v.includes(",") ? v.replace(/\./g, "").replace(",", ".") : v) }
+  const reais = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+  function previaComissao(form) {
+    const caixa = form.querySelector(".js-resultado-comissao"); if (!caixa) return
+    const prom = numero(form.querySelector(".js-com-promotora")?.value); const rep = numero(form.querySelector(".js-repasse")?.value)
+    const lib = numero(form.querySelector("[name='e_contrato[valor_total]']")?.value)
+    if (prom === null || rep === null) { caixa.textContent = "Aguardando a comissão da promotora"; return }
+    const valor = Math.round((prom * rep / 100 + Number.EPSILON) * 100) / 100
+    caixa.textContent = lib > 0 ? `${reais(valor)} · ${(valor / lib * 100).toFixed(2).replace(".", ",")}% do liberado` : reais(valor)
+  }
+  document.addEventListener("input", (e) => { if (e.target.closest("form") && e.target.matches(".js-com-promotora, .js-repasse, [name='e_contrato[valor_total]']")) previaComissao(e.target.closest("form")) })
+
+  // Totais do fechamento enquanto o financeiro marca comissões e valores a descontar.
+  function totaisFechamento(form) {
+    let com = 0, cred = 0, desc = 0
+    form.querySelectorAll(".js-fech-comissao:checked").forEach((c) => { com += parseFloat(c.dataset.valor) || 0 })
+    form.querySelectorAll(".js-fech-mov").forEach((c) => { const v = numero(c.value) || 0; if (c.dataset.sinal === "-1") desc += v; else cred += v })
+    const escrever = (sel, v) => { const el = form.querySelector(sel); if (el) el.textContent = reais(v) }
+    escrever(".js-tot-com", com); escrever(".js-tot-cred", cred); escrever(".js-tot-desc", desc); escrever(".js-tot-liq", com + cred - desc)
+  }
+  document.addEventListener("input", (e) => { const f = e.target.closest("form.js-fechamento"); if (f) totaisFechamento(f) })
+  document.addEventListener("change", (e) => { const f = e.target.closest("form.js-fechamento"); if (f) totaisFechamento(f) })
+
   // Quadro trocado pelo Turbo (ex.: depois de Assumir/Responder): prepara os campos novos.
   document.addEventListener("turbo:frame-load", (e) => { prepararDinheiro(e.target); prepararRepetiveis(e.target); limitarDatas(e.target); prepararPago(e.target) })
 
   document.addEventListener("DOMContentLoaded", () => {
     prepararDinheiro(document); prepararRepetiveis(document); limitarDatas(document); prepararPago(document)
+    document.querySelectorAll("form.js-fechamento").forEach(totaisFechamento)
     document.querySelectorAll("form.js-nova-solicitacao").forEach((form) => {
       aplicarConvenio(form)
       form.addEventListener("change", (e) => {

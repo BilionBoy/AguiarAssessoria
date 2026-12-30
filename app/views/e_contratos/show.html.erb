@@ -33,7 +33,13 @@
         <div class="info-grid">
           <div class="info-item"><span>Valor Liberado</span><strong><%= moeda(@e_contrato.valor_total) %></strong></div>
           <div class="info-item"><span>Parcelas</span><strong><%= @e_contrato.quantidade_parcelas %>x de <%= moeda(@e_contrato.valor_parcela) %></strong></div>
-          <div class="info-item"><span>Comissão</span><strong><%= moeda(@e_contrato.valor_comissao) %></strong></div>
+          <div class="info-item"><span>Promotora</span><strong><%= @e_contrato.g_promotora&.nome || "-" %></strong></div>
+          <% if current_user.ve_comissao_promotora_efetivo? %>
+            <div class="info-item"><span>Comissão da promotora</span><strong><%= @e_contrato.comissao_aguardando? ? "Aguardando" : moeda(@e_contrato.valor_comissao) %><%= " · recebida em #{l(@e_contrato.comissao_recebida_em)}" if @e_contrato.comissao_recebida_em %></strong></div>
+          <% end %>
+          <% if !@e_contrato.sem_repasse? && (current_user.financeiro? || current_user.id == @e_contrato.user_id) %>
+            <div class="info-item"><span>Comissão do corretor</span><strong><%= @e_contrato.comissao_corretor ? "#{moeda(@e_contrato.comissao_corretor)} · #{number_with_precision(@e_contrato.taxa_efetiva, precision: 2, separator: ',')}% do liberado" : "Aguardando" %></strong></div>
+          <% end %>
         </div>
       </div>
       <div class="info-section">

@@ -14,18 +14,10 @@ class AdminController < ApplicationController
 
     @contratos_pendentes = @painel[:contratos_andamento]
 
-    # Comissões do mês
-    @comissoes_mes = current_user.e_empresa.e_contratos
-                                 .where(data_pagamento: mes_atual)
-                                 .sum(:valor_comissao)
-
-    # Metas do mês
-    @meta_mes = current_user.e_empresa.e_metas
-                            .where(referencia: Date.current.beginning_of_month)
-                            .sum(:valor_meta)
-
-    # Realizado no mês (soma das comissões)
-    @realizado_mes = @comissoes_mes
+    # Comissão recebida da promotora no mês e meta pelo valor liberado pago (respostas 4 e 11)
+    @comissoes_mes = Metas::Realizado.comissao_recebida(empresa_id: current_user.e_empresa_id)
+    @meta_mes = current_user.e_empresa.e_metas.where(referencia: mes_atual).sum(:valor_meta)
+    @realizado_mes = Metas::Realizado.call(empresa_id: current_user.e_empresa_id)
 
     # Percentual de metas alcançadas
     @percentual_metas = @meta_mes > 0 ? ((@realizado_mes / @meta_mes) * 100).round(1) : 0
@@ -36,17 +28,9 @@ class AdminController < ApplicationController
                                       .order(data_cadastro: :desc)
                                       .limit(10)
 
-    # Crescimento do mês anterior
-    mes_anterior = (Date.current - 1.month).beginning_of_month..(Date.current - 1.month).end_of_month
-    comissoes_mes_anterior = current_user.e_empresa.e_contratos
-                                         .where(data_pagamento: mes_anterior)
-                                         .sum(:valor_comissao)
-
-    @crescimento_comissoes = if comissoes_mes_anterior > 0
-                               (((@comissoes_mes - comissoes_mes_anterior) / comissoes_mes_anterior) * 100).round(1)
-                             else
-                               0
-                             end
+    # Crescimento da comissão recebida em relação ao mês anterior
+    anterior = Metas::Realizado.comissao_recebida(empresa_id: current_user.e_empresa_id, mes: Date.current - 1.month)
+    @crescimento_comissoes = anterior.positive? ? (((@comissoes_mes - anterior) / anterior) * 100).round(1) : 0
   end
 
   def new

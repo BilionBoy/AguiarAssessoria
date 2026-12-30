@@ -8,7 +8,8 @@ module Contratos
 
       dados = dados.to_h.symbolize_keys
       antes = contrato.g_status_contrato&.descricao
-      contrato.assign_attributes(dados.slice(:g_status_contrato_id, :data_pagamento, :valor_comissao).compact_blank)
+      campos = usuario.ve_comissao_promotora_efetivo? ? %i[g_status_contrato_id data_pagamento valor_comissao] : %i[g_status_contrato_id data_pagamento]
+      contrato.assign_attributes(dados.slice(*campos).compact_blank)
       contrato.status_atualizado_em = Time.current
       contrato.status_atualizado_por = usuario
       contrato.alterado_por = usuario

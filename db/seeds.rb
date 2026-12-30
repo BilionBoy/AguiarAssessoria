@@ -110,6 +110,8 @@ ActiveRecord::Base.transaction do
   # Tipos de operação na lista e na ordem do escritório (GTipoOperacao::CATALOGO).
   TiposOperacao::Atualizar.call
 
+  # Promotoras que pagam a comissão (GPromotora::CATALOGO).
+  Promotoras::Atualizar.call
   # Bancos na lista do escritório (GBanco::CATALOGO).
   Bancos::Atualizar.call
 

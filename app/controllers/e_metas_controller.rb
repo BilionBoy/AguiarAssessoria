@@ -93,9 +93,8 @@ class EMetasController < ApplicationController
     @meta_total_mes = EMeta.where(referencia: referencia..referencia.end_of_month)
                            .sum(:valor_meta) || 0
 
-    # Realizado no mês (soma das comissões pagas)
-    @realizado_mes = EContrato.where(data_pagamento: referencia..referencia.end_of_month)
-                              .sum(:valor_comissao) || 0
+    # Realizado: valor liberado dos contratos pagos no mês (resposta 11)
+    @realizado_mes = EContrato.pagos.where(data_pagamento: referencia..referencia.end_of_month).sum(:valor_total)
 
     # Percentual atingido
     @percentual_atingido = if @meta_total_mes > 0
@@ -115,7 +114,8 @@ class EMetasController < ApplicationController
     @ranking_vendedores = User.joins('LEFT JOIN e_contratos ON e_contratos.user_id = users.id')
                               .where('e_contratos.data_pagamento >= ? AND e_contratos.data_pagamento <= ?',
                                      referencia, referencia.end_of_month)
-                              .select('users.*, COALESCE(SUM(e_contratos.valor_comissao), 0) as total_vendas')
+                              .where(e_contratos: { g_status_contrato_id: GStatusContrato.where(codigo: GStatusContrato::PAGO).select(:id) })
+                              .select('users.*, COALESCE(SUM(e_contratos.valor_total), 0) as total_vendas')
                               .group('users.id')
                               .order('total_vendas DESC')
                               .limit(10)

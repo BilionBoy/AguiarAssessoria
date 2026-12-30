@@ -24,6 +24,8 @@
           { path: new_e_solicitacao_path, icon: 'bi-plus-circle-fill', label: 'Nova solicitação' },
           { path: e_solicitacoes_path, icon: 'bi-inboxes-fill', label: current_user.operador? ? 'Solicitações' : 'Minhas solicitações', badge: 'js-badge-correcoes' }
         ] %>
+        <% itens << { path: minhas_comissoes_path, icon: 'bi-wallet2', label: 'Minhas comissões' } if current_user.vende? %>
+        <% itens << { path: financeiro_path, icon: 'bi-cash-coin', label: 'Financeiro' } if current_user.financeiro? %>
         <% itens.each do |item| %>
           <li class="nav-item">
             <%= link_to item[:path], class: "nav-link custom-link" do %>

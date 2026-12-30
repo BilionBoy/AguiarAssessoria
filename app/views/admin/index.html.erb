@@ -56,7 +56,7 @@
           </div>
           <div class="stat-value"><%= moeda(@comissoes_mes) %></div>
         </div>
-        <div class="stat-label">Comissões do Mês</div>
+        <div class="stat-label">Comissão recebida no mês</div>
         <% if @crescimento_comissoes.nonzero? %>
         <div class="stat-badge <%= @crescimento_comissoes >= 0 ? 'positive' : 'negative' %>">
           <i data-lucide="<%= @crescimento_comissoes >= 0 ? 'trending-up' : 'trending-down' %>" style="width: 12px; height: 12px;"></i>

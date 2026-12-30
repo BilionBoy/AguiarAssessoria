@@ -22,6 +22,21 @@ Rails.application.routes.draw do
   resources :g_status_clientes
   resources :g_tipo_operacoes
   resources :g_bancos
+  resources :g_promotoras, path: 'promotoras', except: %i[show destroy]
+
+  # Financeiro (Fase 2, respostas 1 a 7)
+  get 'financeiro', to: 'financeiro#index', as: :financeiro
+  resources :lancamentos, controller: 'movimentos_corretor', path: 'financeiro/lancamentos', only: %i[index new create] do
+    member { patch :cancelar }
+  end
+  resources :fechamentos, path: 'financeiro/fechamentos', only: %i[new create show destroy] do
+    member do
+      get :pdf
+      patch :pagar
+    end
+  end
+  get 'minhas-comissoes', to: 'minhas_comissoes#index', as: :minhas_comissoes
+  get 'minhas-comissoes/:id/demonstrativo', to: 'minhas_comissoes#pdf', as: :demonstrativo_minhas_comissoes
   resources :g_status_users
   resources :e_contratos do
     member do

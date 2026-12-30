@@ -26,6 +26,10 @@ class ApplicationController < ActionController::Base
     redirect_to e_solicitacoes_path, alert: alerta
   end
 
+  def somente_financeiro
+    redirect_to root_path, alert: 'Essa área é do financeiro.' unless current_user&.financeiro?
+  end
+
   def somente_gestao
     redirect_to root_path, alert: 'Essa área é do administrador.' unless current_user&.gestao?
   end

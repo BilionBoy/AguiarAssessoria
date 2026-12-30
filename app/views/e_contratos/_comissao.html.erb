@@ -1,0 +1,45 @@
+<%# Comissão do contrato (Fase 2, respostas 1 a 3): o que cada perfil vê e edita. %>
+<% k = @e_contrato
+   mostra_promotora = current_user.ve_comissao_promotora_efetivo?
+   tem_repasse = k.user.present? ? !k.sem_repasse? : true
+   travado = k.persisted? && k.repasse_pago? %>
+<% if mostra_promotora || tem_repasse %>
+<div class="ficha-section">
+  <div class="ficha-section-title"><div class="ficha-section-icon"><i class="bi bi-cash-coin"></i></div> Comissão</div>
+  <% if travado %><div class="aviso-amarelo mb-3">O repasse deste contrato já foi pago ao corretor. Os valores ficam travados; ajuste vai no financeiro.</div><% end %>
+  <div class="row g-3 js-comissao" data-liberado="<%= k.valor_total %>">
+    <% if mostra_promotora %>
+      <div class="col-md-3">
+        <%= f.input :valor_comissao, as: :string, label: "Comissão da promotora (R$)", required: false,
+              hint: "Em branco = aguardando. 0 = sem comissão.",
+              input_html: { class: "form-control js-moeda js-com-promotora", inputmode: "numeric", placeholder: "Aguardando",
+                            value: valor_no_campo(k.valor_comissao), disabled: travado } %>
+      </div>
+      <div class="col-md-3">
+        <%= f.input :comissao_recebida_em, as: :string, label: "Recebida da promotora em", required: false,
+              hint: "Libera a comissão para o fechamento.",
+              input_html: { class: "form-control", type: "date", max: Date.current.iso8601, value: k.comissao_recebida_em&.iso8601 } %>
+      </div>
+    <% end %>
+    <% if tem_repasse %>
+      <div class="col-md-3">
+        <%= f.input :percentual_repasse, as: :string, label: "Repasse ao corretor (%)", required: false,
+              input_html: { class: "form-control js-repasse", inputmode: "decimal", placeholder: "Ex.: 44",
+                            value: k.percentual_repasse && number_with_precision(k.percentual_repasse, precision: 2, strip_insignificant_zeros: true, separator: ","),
+                            disabled: travado } %>
+      </div>
+    <% end %>
+    <% if current_user.financeiro? && tem_repasse %>
+      <div class="col-md-3">
+        <label class="form-label">Corretor recebe</label>
+        <div class="form-control bg-light js-resultado-comissao">
+          <%= k.comissao_corretor ? "#{moeda(k.comissao_corretor)} · #{number_with_precision(k.taxa_efetiva, precision: 2, separator: ',')}% do liberado" : "Aguardando a comissão da promotora" %>
+        </div>
+      </div>
+    <% end %>
+    <% unless tem_repasse %>
+      <div class="col-md-6 d-flex align-items-end"><p class="dica mb-2">Venda sem repasse individual: o corretor é da gestão ou não recebe sobre vendas próprias.</p></div>
+    <% end %>
+  </div>
+</div>
+<% end %>

@@ -172,3 +172,13 @@
 .home-compacta .stat-icon-value { gap: 10px; }
 .card-header form .form-control { min-width: 280px; }
 .js-aviso-pago { font-size: 12px; color: #92400e; margin-top: 4px; }
+/* Financeiro (Fase 2) */
+.fin-tabela { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.fin-tabela th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #475569; text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+.fin-tabela td { padding: 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.fin-tabela .num { text-align: right; white-space: nowrap; }
+.fin-tabela tr:last-child td { border-bottom: 0; }
+.fin-totais { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0 14px; }
+.fin-totais div { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; min-width: 150px; background: #fff; }
+.fin-totais small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; }
+.fin-totais strong { font-size: 18px; color: #071c47; }

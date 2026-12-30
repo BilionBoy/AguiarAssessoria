@@ -62,7 +62,7 @@ class EContratosController < ApplicationController
 
   def create
     @e_contrato = EContrato.new(e_contrato_params)
-    @e_contrato.user        = current_user
+    @e_contrato.user      ||= current_user
     @e_contrato.e_empresa   = current_user.e_empresa
 
     if @e_contrato.save
@@ -97,10 +97,7 @@ class EContratosController < ApplicationController
   end
 
   def e_contrato_params
-    permitted_attributes = EContrato.column_names.reject do |col|
-      %w[deleted_at created_by updated_by user_id e_empresa_id].include?(col)
-    end
-    params.require(:e_contrato).permit(*permitted_attributes.map(&:to_sym), :capa_proposta)
+    params.require(:e_contrato).permit(*EContrato.campos_editaveis(current_user))
   end
 
   def handle_not_found

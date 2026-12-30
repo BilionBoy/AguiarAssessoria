@@ -7,7 +7,7 @@ class EOperacoesController < ApplicationController
     operacao = EOperacao.joins(:e_solicitacao).merge(ESolicitacao.visiveis_para(current_user)).find(params[:id])
     dados = params.require(:digitacao).permit(:numero_contrato, :g_status_contrato_id, :data_digitacao, :valor_comissao,
                                               :quantidade_parcelas, :valor_parcela, :valor_total, :data_pagamento,
-                                              :capa_proposta)
+                                              :capa_proposta, :g_promotora_id, :percentual_repasse)
     resultado = Operacoes::Digitar.call(operacao: operacao, usuario: current_user, dados: dados)
     if resultado.ok?
       redirect_to e_solicitacao_path(operacao.e_solicitacao), notice: "Proposta #{resultado.registro.numero_contrato} registrada como contrato em andamento"

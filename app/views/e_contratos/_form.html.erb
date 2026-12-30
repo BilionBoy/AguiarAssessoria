@@ -242,13 +242,21 @@
                           value: valor_no_campo(@e_contrato.valor_total) } %>
       </div>
 
+      <% if current_user.operador? %>
       <div class="col-md-3">
-        <%= f.input :valor_comissao,
-            as: :string,
-            label: "Comissão (R$)",
-            required: false,
-            input_html: { class: "form-control js-moeda", inputmode: "numeric", placeholder: "R$ 0,00",
-                          value: valor_no_campo(@e_contrato.valor_comissao) } %>
+        <%= f.input :user_id,
+            collection: User.where(e_empresa_id: current_user.e_empresa_id).order(:nome_completo),
+            label_method: :nome_completo, value_method: :id, selected: (@e_contrato.user_id || current_user.id),
+            include_blank: false, label: "Corretor",
+            input_html: { class: "form-select" } %>
+      </div>
+      <% end %>
+      <div class="col-md-3">
+        <%= f.input :g_promotora_id,
+            collection: GPromotora.para_escolha(@e_contrato.g_promotora_id),
+            label_method: :nome, value_method: :id,
+            include_blank: "Escolha", label: "Promotora",
+            input_html: { class: "form-select" } %>
       </div>
       <div class="col-md-3">
         <%= f.input :g_status_contrato_id,
@@ -296,6 +304,8 @@
       </div>
     </div>
   </div>
+
+  <%= render "comissao", f: f %>
 
   <!-- ══ ACTIONS ══ -->
   <div class="ficha-actions">

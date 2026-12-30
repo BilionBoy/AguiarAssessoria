@@ -1,0 +1,76 @@
+<% acoes = capture do %>
+  <%= link_to g_promotoras_path, class: 'btn-claro' do %><i class="bi bi-building"></i> Promotoras<% end %>
+  <%= link_to lancamentos_path, class: 'btn-claro' do %><i class="bi bi-list-ul"></i> Lançamentos<% end %>
+  <%= link_to new_lancamento_path, class: 'btn-ficha-salvar' do %><i class="bi bi-plus-lg"></i> Estorno ou adiantamento<% end %>
+<% end %>
+<%= render layout: 'shared/faixa', locals: { caminho: [['Financeiro', nil]] } do %><%= acoes %><% end %>
+<div class="central">
+  <%= render 'shared/notice' %>
+
+  <div class="cartao">
+    <div class="cartao-titulo"><span>Para repassar aos corretores</span><span class="dica">Só entra comissão já recebida da promotora</span></div>
+    <% if @resumo.empty? %>
+      <p class="dica mb-0">Nenhuma comissão recebida esperando repasse.</p>
+    <% else %>
+      <table class="fin-tabela">
+        <thead><tr><th>Corretor</th><th class="num">Comissões</th><th class="num">A descontar</th><th class="num">Créditos</th><th></th></tr></thead>
+        <tbody>
+          <% @resumo.each do |r| %>
+            <tr>
+              <td><strong><%= r[:corretor].nome_completo %></strong></td>
+              <td class="num"><%= r[:contratos].positive? ? "#{r[:contratos]} · #{moeda(r[:a_repassar])}" : "-" %></td>
+              <td class="num"><%= r[:descontar].positive? ? moeda(r[:descontar]) : '-' %></td>
+              <td class="num"><%= r[:creditar].positive? ? moeda(r[:creditar]) : '-' %></td>
+              <td class="text-end"><%= link_to 'Montar fechamento', new_fechamento_path(corretor_id: r[:corretor].id), class: 'btn-azul btn-pequeno' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="cartao">
+    <div class="cartao-titulo"><span>Fechamentos</span></div>
+    <% if @fechamentos.empty? %>
+      <p class="dica mb-0">Nenhum fechamento ainda.</p>
+    <% else %>
+      <table class="fin-tabela">
+        <thead><tr><th>Nº</th><th>Corretor</th><th>Situação</th><th class="num">Líquido</th><th>Pago em</th><th></th></tr></thead>
+        <tbody>
+          <% @fechamentos.each do |f| %>
+            <tr>
+              <td><%= link_to f.numero, fechamento_path(f) %></td>
+              <td><%= f.user.nome_completo %></td>
+              <td><%= selo_status(f.pago? ? 'pago' : 'aguardando', f.status_nome) %></td>
+              <td class="num"><%= moeda(f.total_liquido) %></td>
+              <td><%= f.pago_em ? l(f.pago_em) : '-' %></td>
+              <td class="text-end"><%= link_to 'Abrir', fechamento_path(f), class: 'btn-claro btn-pequeno' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <% if @aguardando.any? %>
+    <div class="cartao">
+      <div class="cartao-titulo"><span>Pagos ao cliente, comissão da promotora em aberto</span><span class="dica">Informe o valor e a data em que a promotora pagou</span></div>
+      <table class="fin-tabela">
+        <thead><tr><th>Proposta</th><th>Cliente</th><th>Corretor</th><th>Promotora</th><th>Pago ao cliente</th><th>Falta</th><th></th></tr></thead>
+        <tbody>
+          <% @aguardando.each do |c| %>
+            <tr>
+              <td><%= c.numero_contrato %></td>
+              <td><%= c.e_cliente.nome_completo %></td>
+              <td><%= c.user&.primeiro_nome %></td>
+              <td><%= c.g_promotora&.nome || '-' %></td>
+              <td><%= c.data_pagamento ? l(c.data_pagamento) : '-' %></td>
+              <td><%= c.valor_comissao.nil? ? 'valor da comissão' : 'data do recebimento' %></td>
+              <td class="text-end"><%= link_to 'Informar', edit_e_contrato_path(c), class: 'btn-claro btn-pequeno' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

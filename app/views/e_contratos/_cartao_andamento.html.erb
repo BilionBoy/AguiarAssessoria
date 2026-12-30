@@ -24,8 +24,10 @@
       <div class="dica js-aviso-pago" hidden></div></div>
     <div class="col-md-3 js-caixa-pago"><label class="rotulo" style="font-size:11px;font-weight:700;text-transform:uppercase">Data efetiva do pagamento</label>
       <%= a.date_field :data_pagamento, value: c.data_pagamento, class: 'form-control form-control-sm js-data-pago' %></div>
-    <div class="col-md-3"><label class="rotulo" style="font-size:11px;font-weight:700;text-transform:uppercase">Comissão (se souber)</label>
-      <%= a.text_field :valor_comissao, value: valor_no_campo(c.valor_comissao), class: 'form-control form-control-sm js-moeda' %></div>
+    <% if current_user.ve_comissao_promotora_efetivo? %>
+    <div class="col-md-3"><label class="rotulo" style="font-size:11px;font-weight:700;text-transform:uppercase">Comissão da promotora</label>
+      <%= a.text_field :valor_comissao, value: valor_no_campo(c.valor_comissao), class: 'form-control form-control-sm js-moeda', placeholder: 'Aguardando' %></div>
+    <% end %>
     <div class="col-md-3"><button class="btn-azul btn-pequeno"><i class="bi bi-check2"></i> Salvar</button></div>
   <% end %>
 </div>

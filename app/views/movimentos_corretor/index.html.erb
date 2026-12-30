@@ -1,0 +1,33 @@
+<% acoes = capture do %>
+  <%= link_to new_lancamento_path, class: 'btn-ficha-salvar' do %><i class="bi bi-plus-lg"></i> Novo lançamento<% end %>
+<% end %>
+<%= render layout: 'shared/faixa', locals: { caminho: [['Financeiro', financeiro_path], ['Lançamentos', nil]] } do %><%= acoes %><% end %>
+<div class="central">
+  <%= render 'shared/notice' %>
+  <div class="cartao">
+    <% if @movimentos.empty? %>
+      <p class="dica mb-0">Nenhum estorno, adiantamento ou crédito lançado.</p>
+    <% else %>
+      <table class="fin-tabela">
+        <thead><tr><th>Data</th><th>Corretor</th><th>Tipo</th><th>Descrição</th><th class="num">Valor</th><th class="num">Saldo</th><th></th></tr></thead>
+        <tbody>
+          <% @movimentos.each do |m| %>
+            <tr style="<%= 'opacity:.55' if m.cancelado_em %>">
+              <td><%= l(m.data) %></td>
+              <td><%= m.user.nome_completo %></td>
+              <td><%= m.tipo_nome %></td>
+              <td><%= m.descricao %><% if m.cancelado_em %> · <strong>cancelado</strong><% end %></td>
+              <td class="num"><%= m.desconto? ? '−' : '+' %> <%= moeda(m.valor) %></td>
+              <td class="num"><%= m.cancelado_em ? '-' : moeda(m.saldo) %></td>
+              <td class="text-end">
+                <% if m.cancelado_em.nil? && m.usado.zero? %>
+                  <%= button_to 'Cancelar', cancelar_lancamento_path(m), method: :patch, class: 'btn-claro btn-pequeno', form: { onsubmit: "return confirm(#{'Cancelar este lançamento?'.to_json})" } %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+</div>

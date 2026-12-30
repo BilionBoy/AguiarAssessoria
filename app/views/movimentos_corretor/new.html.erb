@@ -1,0 +1,22 @@
+<%= render layout: 'shared/faixa', locals: { caminho: [['Financeiro', financeiro_path], ['Lançamentos', lancamentos_path], ['Novo', nil]] } do %><% end %>
+<div class="central">
+  <%= render 'shared/notice' %>
+  <div class="cartao" style="max-width: 720px">
+    <%= simple_form_for @movimento, url: lancamentos_path, html: { multipart: true } do |f| %>
+      <div class="row g-3">
+        <div class="col-md-6"><%= f.input :tipo, collection: EMovimentoCorretor::TIPOS.invert, include_blank: false, label: 'Tipo', input_html: { class: 'form-select' } %></div>
+        <div class="col-md-6"><%= f.input :user_id, collection: User.where(e_empresa_id: current_user.e_empresa_id).order(:nome_completo), label_method: :nome_completo, value_method: :id, include_blank: 'Escolha', label: 'Corretor', required: true, input_html: { class: 'form-select' } %></div>
+        <div class="col-md-6"><%= f.input :e_contrato_id, collection: EContrato.where(e_empresa_id: current_user.e_empresa_id).where(id: EFechamentoItem.pagos.where(tipo: 'comissao').select(:e_contrato_id)).includes(:e_cliente).order(:numero_contrato).map { |c| ["#{c.numero_contrato} · #{c.e_cliente.nome_completo} · #{c.user&.primeiro_nome}", c.id] }, include_blank: 'Só no estorno', label: 'Contrato de origem (estorno)', input_html: { class: 'form-select' } %></div>
+        <div class="col-md-3"><%= f.input :valor, as: :string, label: 'Valor', required: true, input_html: { class: 'form-control js-moeda', value: valor_no_campo(@movimento.valor) } %></div>
+        <div class="col-md-3"><%= f.input :data, as: :string, label: 'Data', required: true, input_html: { type: 'date', max: Date.current.iso8601, value: @movimento.data&.iso8601 } %></div>
+        <div class="col-12"><%= f.input :observacao, as: :text, label: 'Observação', required: false, input_html: { rows: 2 } %></div>
+        <div class="col-12"><%= f.input :comprovante, as: :file, label: 'Comprovante (opcional)', required: false, input_html: { accept: 'image/*,application/pdf' } %></div>
+      </div>
+      <p class="dica mt-2">Estorno: só de contrato já repassado ao corretor, até o valor repassado. O desconto acontece quando o financeiro escolher, num fechamento, total ou parcial; o saldo fica de um mês para o outro.</p>
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn-ficha-salvar"><i class="bi bi-check2"></i> Lançar</button>
+        <%= link_to 'Voltar', lancamentos_path, class: 'btn-claro' %>
+      </div>
+    <% end %>
+  </div>
+</div>

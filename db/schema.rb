@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -127,12 +127,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000005) do
     t.bigint "status_atualizado_por_id"
     t.date "data_digitacao"
     t.datetime "status_atualizado_em"
+    t.bigint "g_promotora_id"
+    t.decimal "percentual_repasse", precision: 7, scale: 4
+    t.date "comissao_recebida_em"
+    t.decimal "comissao_corretor", precision: 12, scale: 2
     t.index ["digitador_id"], name: "index_e_contratos_on_digitador_id"
     t.index ["e_cliente_id"], name: "index_e_contratos_on_e_cliente_id"
     t.index ["e_empresa_id"], name: "index_e_contratos_on_e_empresa_id"
     t.index ["g_banco_id"], name: "index_e_contratos_on_g_banco_id"
     t.index ["g_margem_tipo_id"], name: "index_e_contratos_on_g_margem_tipo_id"
     t.index ["g_orgao_id"], name: "index_e_contratos_on_g_orgao_id"
+    t.index ["g_promotora_id"], name: "index_e_contratos_on_g_promotora_id"
     t.index ["g_status_contrato_id"], name: "index_e_contratos_on_g_status_contrato_id"
     t.index ["g_tipo_operacao_id"], name: "index_e_contratos_on_g_tipo_operacao_id"
     t.index ["status_atualizado_por_id"], name: "index_e_contratos_on_status_atualizado_por_id"
@@ -153,6 +158,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000005) do
     t.datetime "updated_at", null: false
     t.string "nome_fantasia"
     t.index ["g_cidade_id"], name: "index_e_empresas_on_g_cidade_id"
+  end
+
+  create_table "e_fechamento_itens", force: :cascade do |t|
+    t.bigint "e_fechamento_id", null: false
+    t.string "tipo", null: false
+    t.bigint "e_contrato_id"
+    t.bigint "e_movimento_corretor_id"
+    t.decimal "valor", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e_contrato_id"], name: "idx_fechamento_comissao_unica", unique: true, where: "((tipo)::text = 'comissao'::text)"
+    t.index ["e_contrato_id"], name: "index_e_fechamento_itens_on_e_contrato_id"
+    t.index ["e_fechamento_id"], name: "index_e_fechamento_itens_on_e_fechamento_id"
+    t.index ["e_movimento_corretor_id"], name: "index_e_fechamento_itens_on_e_movimento_corretor_id"
+  end
+
+  create_table "e_fechamentos", force: :cascade do |t|
+    t.bigint "e_empresa_id", null: false
+    t.bigint "user_id", null: false
+    t.string "status", default: "rascunho", null: false
+    t.decimal "total_comissoes", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "total_creditos", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "total_descontos", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "total_liquido", precision: 12, scale: 2, default: "0.0", null: false
+    t.date "pago_em"
+    t.text "observacao"
+    t.bigint "criado_por_id"
+    t.bigint "pago_por_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["criado_por_id"], name: "index_e_fechamentos_on_criado_por_id"
+    t.index ["e_empresa_id"], name: "index_e_fechamentos_on_e_empresa_id"
+    t.index ["pago_por_id"], name: "index_e_fechamentos_on_pago_por_id"
+    t.index ["user_id"], name: "index_e_fechamentos_on_user_id"
   end
 
   create_table "e_historicos", force: :cascade do |t|
@@ -179,6 +218,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000005) do
     t.datetime "updated_at", null: false
     t.index ["e_empresa_id"], name: "index_e_metas_on_e_empresa_id"
     t.index ["user_id"], name: "index_e_metas_on_user_id"
+  end
+
+  create_table "e_movimentos_corretor", force: :cascade do |t|
+    t.bigint "e_empresa_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "e_contrato_id"
+    t.string "tipo", null: false
+    t.decimal "valor", precision: 12, scale: 2, null: false
+    t.date "data", null: false
+    t.text "observacao"
+    t.bigint "criado_por_id"
+    t.datetime "cancelado_em"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["criado_por_id"], name: "index_e_movimentos_corretor_on_criado_por_id"
+    t.index ["e_contrato_id"], name: "index_e_movimentos_corretor_on_e_contrato_id"
+    t.index ["e_empresa_id"], name: "index_e_movimentos_corretor_on_e_empresa_id"
+    t.index ["user_id"], name: "index_e_movimentos_corretor_on_user_id"
   end
 
   create_table "e_ofertas", force: :cascade do |t|
@@ -355,6 +412,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000005) do
     t.index ["codigo"], name: "index_g_orgaos_on_codigo", unique: true
   end
 
+  create_table "g_promotoras", force: :cascade do |t|
+    t.string "nome", null: false
+    t.boolean "ativa", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["nome"], name: "index_g_promotoras_on_nome", unique: true
+  end
+
   create_table "g_sexos", force: :cascade do |t|
     t.string "descricao"
     t.string "created_by"
@@ -472,15 +537,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000005) do
   add_foreign_key "e_contratos", "g_bancos"
   add_foreign_key "e_contratos", "g_margem_tipos"
   add_foreign_key "e_contratos", "g_orgaos"
+  add_foreign_key "e_contratos", "g_promotoras"
   add_foreign_key "e_contratos", "g_status_contratos"
   add_foreign_key "e_contratos", "g_tipo_operacoes"
   add_foreign_key "e_contratos", "users"
   add_foreign_key "e_contratos", "users", column: "digitador_id"
   add_foreign_key "e_contratos", "users", column: "status_atualizado_por_id"
   add_foreign_key "e_empresas", "g_cidades"
+  add_foreign_key "e_fechamento_itens", "e_contratos"
+  add_foreign_key "e_fechamento_itens", "e_fechamentos"
+  add_foreign_key "e_fechamento_itens", "e_movimentos_corretor", column: "e_movimento_corretor_id"
+  add_foreign_key "e_fechamentos", "e_empresas"
+  add_foreign_key "e_fechamentos", "users"
+  add_foreign_key "e_fechamentos", "users", column: "criado_por_id"
+  add_foreign_key "e_fechamentos", "users", column: "pago_por_id"
   add_foreign_key "e_historicos", "users"
   add_foreign_key "e_metas", "e_empresas"
   add_foreign_key "e_metas", "users"
+  add_foreign_key "e_movimentos_corretor", "e_contratos"
+  add_foreign_key "e_movimentos_corretor", "e_empresas"
+  add_foreign_key "e_movimentos_corretor", "users"
+  add_foreign_key "e_movimentos_corretor", "users", column: "criado_por_id"
   add_foreign_key "e_ofertas", "e_solicitacoes"
   add_foreign_key "e_ofertas", "g_bancos"
   add_foreign_key "e_ofertas", "g_tipo_operacoes"

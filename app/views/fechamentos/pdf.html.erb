@@ -1,0 +1,95 @@
+<% f = @fechamento
+   comissoes = f.itens.select { |i| i.tipo == 'comissao' }
+   outros = f.itens.reject { |i| i.tipo == 'comissao' } %>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10.5pt; color: #121212; background: #fff; line-height: 1.4; }
+    .pagina { width: 210mm; padding: 16mm 14mm 14mm; }
+    table { width: 100%; border-collapse: collapse; }
+    .topo td { vertical-align: middle; }
+    .topo img { height: 50px; width: auto; }
+    .topo .titulo { text-align: right; }
+    .topo h1 { font-size: 16pt; font-weight: 700; }
+    .linha { border-top: 1.5px solid #121212; margin: 12px 0 16px; }
+    .rotulo { font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .caixa { border: 1px solid #c9ced6; border-radius: 6px; padding: 10px 12px; }
+    .caixa td { vertical-align: top; padding-right: 12px; }
+    h2 { font-size: 11.5pt; font-weight: 700; margin: 18px 0 8px; }
+    .itens th { font-size: 7.8pt; text-transform: uppercase; letter-spacing: .3px; text-align: left; padding: 7px 6px; border-bottom: 1.5px solid #121212; }
+    .itens td { padding: 7px 6px; border-bottom: 1px solid #c9ced6; vertical-align: top; font-size: 9.5pt; }
+    .itens tr { page-break-inside: avoid; }
+    .num { text-align: right; white-space: nowrap; }
+    .totais { margin-top: 16px; width: 60%; margin-left: 40%; }
+    .totais td { padding: 6px 6px; border-bottom: 1px solid #c9ced6; }
+    .totais .forte td { font-weight: 700; font-size: 12pt; border-bottom: 1.5px solid #121212; }
+    .marca { margin-top: 14px; font-size: 10pt; font-weight: 700; }
+    .rodape { margin-top: 26px; font-size: 9pt; }
+  </style>
+</head>
+<body style="zoom: <%= @escala || 1 %>">
+  <div class="pagina">
+    <table class="topo"><tr>
+      <td><img src="file://<%= Rails.root.join('public/layout/assets/img/AguiarTexto.png') %>" alt="Aguiar Assessoria"></td>
+      <td class="titulo"><h1>Demonstrativo de comissões</h1><div>Nº <%= f.numero %><%= " · pago em #{l(f.pago_em)}" if f.pago? %></div></td>
+    </tr></table>
+    <div class="linha"></div>
+    <div class="caixa">
+      <table><tr>
+        <td style="width: 55%"><div class="rotulo">Corretor</div><div><%= f.user.nome_completo %></div></td>
+        <td style="width: 25%"><div class="rotulo">Situação</div><div><%= f.pago? ? 'Pago' : 'Rascunho (não pago)' %></div></td>
+        <td><div class="rotulo">Contratos</div><div><%= comissoes.size %></div></td>
+      </tr></table>
+    </div>
+
+    <h2>Comissões de contratos</h2>
+    <table class="itens">
+      <thead><tr><th>Cliente</th><th>Convênio</th><th>Proposta</th><th>Tipo</th><th>Banco</th><th class="num">Valor liberado</th><th class="num">Taxa</th><th class="num">Comissão</th></tr></thead>
+      <tbody>
+        <% comissoes.each do |i| c = i.e_contrato %>
+          <tr>
+            <td><%= c.e_cliente.nome_completo %></td>
+            <td><%= c.g_orgao&.descricao %></td>
+            <td><%= c.numero_contrato %></td>
+            <td><%= c.g_tipo_operacao&.descricao %></td>
+            <td><%= c.g_banco&.nome_fantasia %></td>
+            <td class="num"><%= moeda(c.valor_total) %></td>
+            <td class="num"><%= number_with_precision(Comissoes::Calcular.taxa(i.valor, c.valor_total), precision: 2, separator: ',') %>%</td>
+            <td class="num"><%= moeda(i.valor) %></td>
+          </tr>
+        <% end %>
+        <% if comissoes.empty? %><tr><td colspan="8">Nenhuma comissão neste fechamento.</td></tr><% end %>
+      </tbody>
+    </table>
+
+    <% if outros.any? %>
+      <h2>Débitos, estornos, adiantamentos e créditos</h2>
+      <table class="itens">
+        <thead><tr><th>Lançamento</th><th>Contrato de origem</th><th>Data</th><th class="num">Valor</th></tr></thead>
+        <tbody>
+          <% outros.each do |i| m = i.e_movimento_corretor %>
+            <tr>
+              <td><%= m.tipo_nome %><%= " · #{m.observacao}" if m.observacao.present? %></td>
+              <td><%= m.e_contrato&.numero_contrato || '-' %></td>
+              <td><%= l(m.data) %></td>
+              <td class="num"><%= i.desconto? ? '− ' : '+ ' %><%= moeda(i.valor) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+
+    <table class="totais">
+      <tr><td>Comissões</td><td class="num"><%= moeda(f.total_comissoes) %></td></tr>
+      <% if f.total_creditos.positive? %><tr><td>Créditos</td><td class="num">+ <%= moeda(f.total_creditos) %></td></tr><% end %>
+      <tr><td>Descontos</td><td class="num">− <%= moeda(f.total_descontos) %></td></tr>
+      <tr class="forte"><td>Líquido</td><td class="num"><%= moeda(f.total_liquido) %></td></tr>
+    </table>
+    <% if f.pago? %><p class="marca">Pagamento confirmado em <%= l(f.pago_em) %><%= f.comprovante.attached? ? ', com comprovante anexado' : '' %>.</p><% end %>
+    <p class="rodape"><%= f.e_empresa.nome_fantasia %> · emitido em <%= l(Date.current) %></p>
+  </div>
+</body>
+</html>

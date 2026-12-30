@@ -1,0 +1,64 @@
+<%= render layout: 'shared/faixa', locals: { caminho: [['Financeiro', financeiro_path], ["Fechamento · #{@corretor.nome_completo}", nil]] } do %><% end %>
+<div class="central">
+  <%= render 'shared/notice' %>
+  <%= form_with url: fechamentos_path, method: :post, local: true, class: 'js-fechamento' do %>
+    <%= hidden_field_tag :corretor_id, @corretor.id %>
+    <div class="cartao">
+      <div class="cartao-titulo"><span>Comissões recebidas da promotora e ainda não repassadas</span><span class="dica">Desmarque o que fica para depois</span></div>
+      <% if @contratos.empty? %>
+        <p class="dica mb-0">Nenhuma comissão disponível para este corretor.</p>
+      <% else %>
+        <table class="fin-tabela">
+          <thead><tr><th></th><th>Proposta</th><th>Cliente</th><th>Banco</th><th class="num">Liberado</th><th class="num">Taxa efetiva</th><th class="num">Comissão</th></tr></thead>
+          <tbody>
+            <% @contratos.each do |c| %>
+              <tr>
+                <td><%= check_box_tag 'contrato_ids[]', c.id, true, class: 'js-fech-comissao', data: { valor: c.comissao_corretor } %></td>
+                <td><%= c.numero_contrato %></td>
+                <td><%= c.e_cliente.nome_completo %></td>
+                <td><%= c.g_banco&.nome_fantasia %></td>
+                <td class="num"><%= moeda(c.valor_total) %></td>
+                <td class="num"><%= number_with_precision(c.taxa_efetiva, precision: 2, separator: ',') %>%</td>
+                <td class="num"><strong><%= moeda(c.comissao_corretor) %></strong></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+    </div>
+
+    <% if @movimentos.any? %>
+      <div class="cartao">
+        <div class="cartao-titulo"><span>Estornos, adiantamentos e créditos com saldo</span><span class="dica">Escolha quanto entra agora; o resto continua em aberto</span></div>
+        <table class="fin-tabela">
+          <thead><tr><th>Data</th><th>Lançamento</th><th class="num">Saldo</th><th class="num" style="width:180px">Usar agora</th></tr></thead>
+          <tbody>
+            <% @movimentos.each do |m| %>
+              <tr>
+                <td><%= l(m.data) %></td>
+                <td><%= m.desconto? ? '−' : '+' %> <%= m.descricao %></td>
+                <td class="num"><%= moeda(m.saldo) %></td>
+                <td class="num"><%= text_field_tag "movimentos[#{m.id}]", nil, class: 'form-control form-control-sm js-moeda js-fech-mov', placeholder: 'R$ 0,00', data: { sinal: m.desconto? ? -1 : 1, saldo: m.saldo } %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+
+    <div class="cartao">
+      <div class="fin-totais">
+        <div><small>Comissões</small><strong class="js-tot-com">-</strong></div>
+        <div><small>Créditos</small><strong class="js-tot-cred">-</strong></div>
+        <div><small>Descontos</small><strong class="js-tot-desc">-</strong></div>
+        <div><small>Líquido a pagar</small><strong class="js-tot-liq">-</strong></div>
+      </div>
+      <%= text_area_tag :observacao, nil, class: 'form-control mb-3', rows: 2, placeholder: 'Observação (opcional)' %>
+      <div class="d-flex gap-2">
+        <button class="btn-ficha-salvar"><i class="bi bi-check2"></i> Montar rascunho</button>
+        <%= link_to 'Voltar', financeiro_path, class: 'btn-claro' %>
+      </div>
+      <p class="dica mt-2 mb-0">O rascunho não paga nada. Depois de pagar de verdade, abra o rascunho e confirme o pagamento com o comprovante.</p>
+    </div>
+  <% end %>
+</div>

@@ -45,6 +45,16 @@ class User < ApplicationRecord
     admin? || gerente?
   end
 
+  # Financeiro: fechamento, estornos, adiantamentos e valores da promotora (resposta 6).
+  def financeiro?
+    gestao? || gerencia_financeiro?
+  end
+
+  # Perfil híbrido pode ver a comissão da promotora, sem ver a de outros corretores.
+  def ve_comissao_promotora_efetivo?
+    financeiro? || ve_comissao_promotora?
+  end
+
   def vendedor?
     admin? || gerente? || vende?
   end

@@ -1,0 +1,15 @@
+<%= render layout: 'shared/faixa', locals: { caminho: [['Financeiro', financeiro_path], ['Promotoras', g_promotoras_path], [@promotora.new_record? ? 'Nova' : @promotora.nome_was, nil]] } do %><% end %>
+<div class="central">
+  <div class="cartao" style="max-width: 560px">
+    <%= simple_form_for @promotora do |f| %>
+      <%= f.error_notification %>
+      <%= f.input :nome, label: 'Nome da promotora', required: true %>
+      <%= f.input :ativa, as: :boolean, label: 'Ativa (aparece na ficha do contrato)' %>
+      <p class="dica">Promotora inativa some das listas, mas os contratos dela continuam com o nome e o histórico.</p>
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn-ficha-salvar"><i class="bi bi-check2"></i> Salvar</button>
+        <%= link_to 'Voltar', g_promotoras_path, class: 'btn-claro' %>
+      </div>
+    <% end %>
+  </div>
+</div>

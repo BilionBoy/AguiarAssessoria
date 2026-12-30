@@ -16,6 +16,7 @@ module Simpli
         equipe
         pedidos
         contratos_por_status
+        financeiro
       end
       puts "Demo pronta: #{ESolicitacao.count} pedidos, #{EContrato.count} contratos, senha #{SENHA}"
     end
@@ -23,6 +24,10 @@ module Simpli
     private
 
     def limpar
+      EFechamentoItem.delete_all
+      EFechamento.find_each { |f| f.comprovante.purge }
+      EFechamento.delete_all
+      EMovimentoCorretor.delete_all
       EHistorico.delete_all
       EPendencia.find_each { |p| p.anexos.purge }
       EPendencia.delete_all
@@ -161,6 +166,43 @@ module Simpli
                             data_cadastro: Date.current - (20 - i), data_pagamento: (Date.current - 2 if st.pago?))
         c.save!
       end
+    end
+
+    # Comissões em todos os estados: aguardando, recebida, zero, sem repasse, em rascunho e paga, mais estorno e adiantamento.
+    def financeiro
+      Promotoras::Atualizar.call
+      prom = GPromotora.na_ordem.to_a
+      @patricia.update!(recebe_comissao_propria: false)
+      recebida = Date.current - 3
+      aguarda = comissao('AGUARDA', @carlos, prom[0], nil, 44, nil)
+      comissao('CARLOS-1', @carlos, prom[0], 900, 44, recebida)
+      comissao('CARLOS-2', @carlos, prom[1], 640, 50, recebida)
+      comissao('ZERO', @carlos, prom[2], 0, 44, recebida)
+      comissao('SEM-REPASSE', @patricia, prom[1], 520, nil, recebida)
+      j1 = comissao('JULIANA-1', @juliana, prom[0], 1200, 45, recebida - 20)
+      m1 = comissao('MARCOS-1', @marcos, prom[2], 700, 40, recebida)
+      raise 'demo: comissão aguardando virou elegível' if EContrato.elegiveis_para_fechamento.exists?(aguarda.id)
+
+      pago = ok!(Fechamentos::Montar.call(usuario: @gerente, corretor: @juliana, contrato_ids: [j1.id], movimentos: {}))
+      ok!(Fechamentos::ConfirmarPagamento.call(fechamento: pago, usuario: @gerente, pago_em: Date.current - 10))
+      ok!(Movimentos::Lancar.call(usuario: @gerente, dados: { user_id: @juliana.id, tipo: 'estorno', e_contrato_id: j1.id, valor: '135,00', data: Date.current - 1, observacao: 'Contrato cancelado pelo banco após o pagamento' }))
+      ok!(Movimentos::Lancar.call(usuario: @gerente, dados: { user_id: @carlos.id, tipo: 'adiantamento', valor: '200,00', data: Date.current - 5, observacao: 'Adiantamento pedido pelo corretor' }))
+      ok!(Movimentos::Lancar.call(usuario: @gerente, dados: { user_id: @marcos.id, tipo: 'adiantamento', valor: '80,00', data: Date.current - 4 }))
+      ok!(Fechamentos::Montar.call(usuario: @gerente, corretor: @marcos, contrato_ids: [m1.id], movimentos: {}, observacao: 'Conferir antes de pagar'))
+    end
+
+    def ok!(resultado) = resultado.ok? ? resultado.registro : raise("demo: #{resultado.erro}")
+
+    def comissao(sufixo, corretor, promotora, valor, pct, recebida_em)
+      cli = ECliente.where(e_empresa_id: @empresa.id).order(:id).to_a
+      c = EContrato.find_or_initialize_by(numero_contrato: "DEMO-COM-#{sufixo}")
+      c.assign_attributes(e_empresa_id: @empresa.id, e_cliente: cli[sufixo.sum % cli.size], user: corretor, g_orgao: orgao('gov_ro'),
+                          g_banco_id: GBanco.order(:nome_fantasia).first.id, g_tipo_operacao_id: operacao('novo'),
+                          g_status_contrato: GStatusContrato.find_by!(codigo: 'pago'), quantidade_parcelas: 84, valor_parcela: 180,
+                          valor_total: (valor.to_i * 12) + 3000, data_cadastro: Date.current - 15, data_pagamento: Date.current - 8,
+                          g_promotora: promotora, valor_comissao: valor, percentual_repasse: pct, comissao_recebida_em: recebida_em)
+      c.save!
+      c
     end
 
     def orgao(codigo) = GOrgao.find_by!(codigo: codigo)

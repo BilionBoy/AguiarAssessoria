@@ -1,0 +1,63 @@
+<% a_receber = @contratos.select { |c| c.comissao_recebida_em && c.fechamento_itens.none? }
+   pagos = @contratos.select { |c| c.fechamento_itens.any? { |i| i.e_fechamento.pago? } } %>
+<%= render layout: 'shared/faixa', locals: { caminho: [['Minhas comissões', nil]] } do %><% end %>
+<div class="central">
+  <%= render 'shared/notice' %>
+  <div class="fin-totais">
+    <div><small>A receber no próximo fechamento</small><strong><%= moeda(a_receber.sum(&:comissao_corretor)) %></strong></div>
+    <div><small>Já pago (<%= pluralize(@fechamentos.size, 'fechamento') %>)</small><strong><%= moeda(@fechamentos.sum(&:total_liquido)) %></strong></div>
+    <% if @saldo.any? %><div><small>Saldo a descontar</small><strong><%= moeda(@saldo.select(&:desconto?).sum(&:saldo)) %></strong></div><% end %>
+  </div>
+
+  <div class="cartao">
+    <div class="cartao-titulo"><span>Minhas propostas com comissão</span></div>
+    <% if @contratos.empty? %>
+      <p class="dica mb-0">Nenhuma proposta com comissão calculada ainda.</p>
+    <% else %>
+      <table class="fin-tabela">
+        <thead><tr><th>Proposta</th><th>Cliente</th><th>Banco</th><th class="num">Liberado</th><th class="num">Taxa efetiva</th><th class="num">Comissão</th><th>Situação</th></tr></thead>
+        <tbody>
+          <% @contratos.each do |c| pago = c.fechamento_itens.find { |i| i.e_fechamento.pago? } %>
+            <tr>
+              <td><%= c.numero_contrato %></td>
+              <td><%= c.e_cliente.nome_completo %></td>
+              <td><%= c.g_banco&.nome_fantasia %></td>
+              <td class="num"><%= moeda(c.valor_total) %></td>
+              <td class="num"><%= number_with_precision(c.taxa_efetiva, precision: 2, separator: ',') %>%</td>
+              <td class="num"><%= moeda(c.comissao_corretor) %></td>
+              <td><%= if pago then "Pago em #{l(pago.e_fechamento.pago_em)}" elsif c.fechamento_itens.any? then 'Em fechamento' elsif c.comissao_corretor&.zero? then 'Sem comissão' elsif c.comissao_recebida_em then 'A receber' else 'Aguardando a promotora' end %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <% if @fechamentos.any? %>
+    <div class="cartao">
+      <div class="cartao-titulo"><span>Meus demonstrativos</span></div>
+      <table class="fin-tabela">
+        <thead><tr><th>Nº</th><th>Pago em</th><th class="num">Líquido</th><th></th></tr></thead>
+        <tbody>
+          <% @fechamentos.each do |f| %>
+            <tr><td><%= f.numero %></td><td><%= l(f.pago_em) %></td><td class="num"><%= moeda(f.total_liquido) %></td>
+              <td class="text-end"><%= link_to 'PDF', demonstrativo_minhas_comissoes_path(f), class: 'btn-claro btn-pequeno' %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <% if @saldo.any? %>
+    <div class="cartao">
+      <div class="cartao-titulo"><span>Lançamentos em aberto</span></div>
+      <table class="fin-tabela">
+        <tbody>
+          <% @saldo.each do |m| %>
+            <tr><td><%= l(m.data) %></td><td><%= m.descricao %></td><td class="num"><%= m.desconto? ? '−' : '+' %> <%= moeda(m.saldo) %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
