@@ -9,6 +9,7 @@ class User < ApplicationRecord
     joins(:g_status_user).where(g_status_users: { codigo: GStatusUser::ATIVO })
   }
 
+  scope :da_gestao, -> { joins(:g_tipo_usuario).where(g_tipo_usuarios: { codigo: [GTipoUsuario::ADMIN, GTipoUsuario::GERENTE] }) }
   scope :inativos, lambda {
     joins(:g_status_user).where(g_status_users: { codigo: GStatusUser::INATIVO })
   }

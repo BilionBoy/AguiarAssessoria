@@ -1,0 +1,60 @@
+<%= render layout: 'shared/faixa', locals: { caminho: [['Retornos', nil]] } do %>
+  <%= link_to reativacao_path, class: 'btn-claro' do %><i class="bi bi-arrow-repeat"></i> Reativar simulações<% end %>
+<% end %>
+<div class="central central-estreita">
+  <%= render 'shared/notice' %>
+  <div class="d-flex gap-2 flex-wrap align-items-center mb-3">
+    <div class="abas">
+      <%= link_to 'A fazer', retornos_path(request.query_parameters.merge(ver: nil)), class: (@ver == 'pendentes' ? 'ativa' : nil) %>
+      <%= link_to 'Feitos e cancelados', retornos_path(request.query_parameters.merge(ver: 'encerrados')), class: (@ver == 'encerrados' ? 'ativa' : nil) %>
+    </div>
+    <% if @responsaveis&.size.to_i > 1 %>
+      <%= form_with url: retornos_path, method: :get, local: true do %>
+        <%= hidden_field_tag :ver, params[:ver] if params[:ver].present? %>
+        <%= select_tag :responsavel_id, options_from_collection_for_select(@responsaveis, :id, :nome_completo, params[:responsavel_id]), include_blank: 'Toda a equipe', class: 'form-select', style: 'max-width: 240px', onchange: 'this.form.requestSubmit()' %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @retornos.empty? %>
+    <div class="cartao vazio-amigavel">
+      <i class="bi bi-calendar-check"></i>
+      <p><%= @ver == 'pendentes' ? 'Nenhum retorno a fazer. Agende pelo pedido do cliente, na seção Acompanhamento.' : 'Nada encerrado ainda.' %></p>
+    </div>
+  <% elsif @ver == 'pendentes' %>
+    <% grupos = @retornos.group_by { |r| r.atrasado? && !r.hoje? ? 'Atrasados' : (r.hoje? ? 'Hoje' : 'Próximos dias') } %>
+    <% ['Atrasados', 'Hoje', 'Próximos dias'].each do |titulo| %>
+      <% next unless grupos[titulo] %>
+      <div class="cartao">
+        <div class="cartao-titulo"><span><%= titulo %></span><span class="dica"><%= pluralize(grupos[titulo].size, 'retorno') %></span></div>
+        <% grupos[titulo].each do |r| %>
+          <div class="agenda-item<%= ' atrasado' if r.atrasado? %>">
+            <div class="agenda-quando"><%= quando_retorno(r.agendado_para) %><% if r.atrasado? %><small>atrasado</small><% end %></div>
+            <div class="agenda-assunto">
+              <%= link_to "#{nome_curto(r.e_solicitacao.e_cliente)} · ##{r.e_solicitacao.numero}", e_solicitacao_path(r.e_solicitacao, anchor: 'acompanhamento'), class: 'fw-semibold' %>
+              <div><%= r.assunto %><% if current_user.gestao? %><span class="dica"> · <%= r.responsavel.primeiro_nome %></span><% end %></div>
+            </div>
+            <% if r.pode_mexer?(current_user) %><%= render 'retornos/acoes', r: r, voltar: 'agenda' %><% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="cartao">
+      <table class="fin-tabela">
+        <thead><tr><th>Era para</th><th>Cliente</th><th>Assunto</th><th>Situação</th><th>Como foi</th></tr></thead>
+        <tbody>
+          <% @retornos.each do |r| %>
+            <tr>
+              <td><%= l(r.agendado_para, format: '%d/%m %H:%M') %></td>
+              <td><%= link_to nome_curto(r.e_solicitacao.e_cliente), e_solicitacao_path(r.e_solicitacao) %></td>
+              <td><%= r.assunto %></td>
+              <td><%= content_tag(:span, r.status_nome, class: "selo #{r.status == 'concluido' ? 'selo-respondida' : 'selo-neutro'}") %></td>
+              <td><%= r.resultado.presence || '-' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

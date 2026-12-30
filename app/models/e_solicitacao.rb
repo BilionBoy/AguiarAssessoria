@@ -18,6 +18,12 @@ class ESolicitacao < ApplicationRecord
   }.freeze
   ABERTOS = %w[aguardando em_atendimento aguardando_correcao].freeze
 
+  # Situação comercial opcional, independente do status da fila (resposta 10).
+  CLASSIFICACOES = {
+    'em_negociacao' => 'Em negociação', 'aguardando_cliente' => 'Aguardando cliente', 'oferecer_depois' => 'Oferecer depois',
+    'sem_retorno' => 'Sem retorno', 'fechou_negocio' => 'Fechou negócio', 'sem_interesse' => 'Sem interesse'
+  }.freeze
+
   PRIORIDADES = { 1 => 'Presencial', 2 => 'Digitação', 3 => 'Simulação' }.freeze
   # Recortes da fila abertos pelos atalhos da Home (VIS-03).
   RECORTES_FILA = { 'presenciais' => 'Presenciais', 'digitacoes' => 'Digitações', 'simulacoes' => 'Simulações', 'minhas' => 'Comigo' }.freeze
@@ -35,11 +41,14 @@ class ESolicitacao < ApplicationRecord
   has_many :operacoes, -> { order(:id) }, class_name: 'EOperacao', dependent: :destroy, inverse_of: :e_solicitacao
   has_many :pendencias, class_name: 'EPendencia', dependent: :destroy
   has_many :historicos, -> { em_ordem }, class_name: 'EHistorico', as: :registro, dependent: :destroy
+  has_many :retornos, -> { na_agenda }, class_name: 'ERetorno', dependent: :destroy
   has_many :derivadas, class_name: 'ESolicitacao', foreign_key: :origem_id, dependent: :nullify, inverse_of: :origem
   has_and_belongs_to_many :g_bancos, join_table: :e_solicitacoes_g_bancos
 
   has_one_attached :contracheque
   has_many_attached :anexos_resposta
+  include AnexoSeguro
+  anexo_seguro :contracheque, :anexos_resposta
 
   accepts_nested_attributes_for :vinculos, allow_destroy: true, reject_if: :vinculo_vazio?
   accepts_nested_attributes_for :operacoes, allow_destroy: true, reject_if: :operacao_vazia?
@@ -51,6 +60,7 @@ class ESolicitacao < ApplicationRecord
   validates :tipo, inclusion: { in: TIPOS.keys }
   validates :status, inclusion: { in: STATUS.keys }
   validates :g_orgao, presence: true
+  validates :classificacao, inclusion: { in: CLASSIFICACOES.keys }, allow_nil: true
   validate :campos_do_convenio, on: :create
   validate :ao_menos_uma_operacao, on: :create, if: :digitacao?
 
@@ -73,6 +83,8 @@ class ESolicitacao < ApplicationRecord
   def numero = format('%05d', id.to_i)
   def tipo_nome = TIPOS[tipo]
   def status_nome = STATUS[status]
+  def classificacao_nome = CLASSIFICACOES[classificacao]
+  def acompanha?(user) = user.e_empresa_id == e_empresa_id && (user.gestao? || vendedor_id == user.id)
   def prioridade_nome = presencial? && simulacao? ? 'Presencial' : PRIORIDADES[prioridade]
   def campos = Solicitacoes::CamposPorConvenio.para(g_orgao)
   def pendencia_aberta = pendencias.detect(&:aberta?)

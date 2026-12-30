@@ -18,6 +18,8 @@ class EPendencia < ApplicationRecord
   belongs_to :respondida_por, class_name: 'User', optional: true
 
   has_many_attached :anexos
+  include AnexoSeguro
+  anexo_seguro :anexos
 
   validates :motivo, inclusion: { in: MOTIVOS.keys }
   validates :status, inclusion: { in: %w[aberta respondida cancelada] }

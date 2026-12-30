@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -299,6 +299,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000002) do
     t.index ["solicitada_por_id"], name: "index_e_pendencias_on_solicitada_por_id"
   end
 
+  create_table "e_retornos", force: :cascade do |t|
+    t.bigint "e_empresa_id", null: false
+    t.bigint "e_solicitacao_id", null: false
+    t.bigint "responsavel_id", null: false
+    t.bigint "criado_por_id", null: false
+    t.bigint "encerrado_por_id"
+    t.datetime "agendado_para", null: false
+    t.string "assunto", null: false
+    t.string "status", default: "pendente", null: false
+    t.text "resultado"
+    t.datetime "encerrado_em"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["criado_por_id"], name: "index_e_retornos_on_criado_por_id"
+    t.index ["e_empresa_id"], name: "index_e_retornos_on_e_empresa_id"
+    t.index ["e_solicitacao_id"], name: "index_e_retornos_on_e_solicitacao_id"
+    t.index ["encerrado_por_id"], name: "index_e_retornos_on_encerrado_por_id"
+    t.index ["responsavel_id", "status", "agendado_para"], name: "idx_retornos_agenda"
+    t.index ["responsavel_id"], name: "index_e_retornos_on_responsavel_id"
+  end
+
   create_table "e_solicitacao_vinculos", force: :cascade do |t|
     t.bigint "e_solicitacao_id", null: false
     t.string "identificador"
@@ -332,6 +353,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000002) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "classificacao"
+    t.index ["classificacao"], name: "index_e_solicitacoes_on_classificacao"
     t.index ["e_cliente_id"], name: "index_e_solicitacoes_on_e_cliente_id"
     t.index ["e_empresa_id"], name: "index_e_solicitacoes_on_e_empresa_id"
     t.index ["g_orgao_id"], name: "index_e_solicitacoes_on_g_orgao_id"
@@ -573,6 +596,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000002) do
   add_foreign_key "e_pendencias", "e_solicitacoes"
   add_foreign_key "e_pendencias", "users", column: "respondida_por_id"
   add_foreign_key "e_pendencias", "users", column: "solicitada_por_id"
+  add_foreign_key "e_retornos", "e_empresas"
+  add_foreign_key "e_retornos", "e_solicitacoes"
+  add_foreign_key "e_retornos", "users", column: "criado_por_id"
+  add_foreign_key "e_retornos", "users", column: "encerrado_por_id"
+  add_foreign_key "e_retornos", "users", column: "responsavel_id"
   add_foreign_key "e_solicitacao_vinculos", "e_solicitacoes"
   add_foreign_key "e_solicitacoes", "e_clientes"
   add_foreign_key "e_solicitacoes", "e_empresas"

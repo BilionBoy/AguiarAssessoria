@@ -5,6 +5,19 @@ module SolicitacoesHelper
     content_tag(:span, nome, class: "selo selo-#{codigo}")
   end
 
+  # "Hoje às 10:00", "Amanhã às 09:00" ou "qua, 07/01 às 10:00".
+  def quando_retorno(hora)
+    dia = hora.to_date
+    prefixo = if dia == Date.current then 'Hoje' elsif dia == Date.current + 1 then 'Amanhã' elsif dia == Date.current - 1 then 'Ontem' else l(hora, format: '%a, %d/%m') end
+    "#{prefixo} às #{l(hora, format: '%H:%M')}"
+  end
+
+  def selo_classificacao(solicitacao)
+    return unless solicitacao.classificacao
+
+    content_tag(:span, solicitacao.classificacao_nome, class: "selo selo-cls-#{solicitacao.classificacao}")
+  end
+
   def selo_contrato(contrato)
     status = contrato.g_status_contrato
     content_tag(:span, status&.descricao || '-', class: "selo selo-#{status&.codigo || 'neutro'}")

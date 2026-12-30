@@ -21,6 +21,8 @@ class EContrato < ApplicationRecord
   has_many :historicos, -> { em_ordem }, class_name: 'EHistorico', as: :registro, dependent: :destroy
 
   has_one_attached :capa_proposta
+  include AnexoSeguro
+  anexo_seguro :capa_proposta
 
   # Quem salvou agora, para a linha do tempo.
   attr_accessor :alterado_por

@@ -194,7 +194,7 @@ class CentralSolicitacoesTest < ActionDispatch::IntegrationTest
 
     get root_path
     assert_includes response.body, 'Fila de atendimento'
-    assert_not_includes response.body, 'Comissão recebida no mês'
+    assert_not_includes response.body, 'de comissão recebida'
     assert_not_includes response.body, 'Valor dos Contratos Pagos'
     get e_metas_path
     assert_redirected_to root_path
@@ -205,7 +205,7 @@ class CentralSolicitacoesTest < ActionDispatch::IntegrationTest
 
     sign_in admin
     get root_path
-    assert_includes response.body, 'Comissão recebida no mês'
+    assert_includes response.body, 'de comissão recebida'
     get e_metas_path
     assert_response :success
   end

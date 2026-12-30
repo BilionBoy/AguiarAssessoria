@@ -1,0 +1,17 @@
+<% vencidos = ERetorno.visiveis_para(current_user).vencidos.na_agenda.includes(:responsavel, e_solicitacao: :e_cliente).limit(6).to_a %>
+<% if vencidos.any? %>
+  <div class="cartao lembrete-retornos">
+    <div class="cartao-titulo">
+      <span><i class="bi bi-telephone-forward"></i> Retornos para hoje</span>
+      <%= link_to 'Ver agenda', retornos_path, class: 'btn-claro btn-pequeno' %>
+    </div>
+    <% vencidos.each do |r| %>
+      <%= link_to e_solicitacao_path(r.e_solicitacao, anchor: 'acompanhamento'), class: "lembrete-linha#{' atrasado' if r.atrasado?}" do %>
+        <span class="lembrete-hora"><%= r.hoje? ? l(r.agendado_para, format: '%H:%M') : l(r.agendado_para, format: '%d/%m') %></span>
+        <span class="lembrete-nome"><%= nome_curto(r.e_solicitacao.e_cliente) %></span>
+        <span class="lembrete-assunto"><%= r.assunto %></span>
+        <% if current_user.gestao? && r.responsavel_id != current_user.id %><span class="dica"><%= r.responsavel.primeiro_nome %></span><% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

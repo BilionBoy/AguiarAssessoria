@@ -1,0 +1,55 @@
+<%= render layout: 'shared/faixa', locals: { caminho: [['Reativar simulações', nil]] } do %>
+  <%= link_to retornos_path, class: 'btn-claro' do %><i class="bi bi-telephone-forward"></i> Retornos<% end %>
+<% end %>
+<div class="central">
+  <%= render 'shared/notice' %>
+  <%= form_with url: reativacao_path, method: :get, local: true, class: 'filtros-linha' do %>
+    <%= select_tag :g_orgao_id, options_from_collection_for_select(@orgaos, :id, :descricao, @filtros[:g_orgao_id]), include_blank: 'Todos os convênios', class: 'form-select' %>
+    <% if @vendedores %>
+      <%= select_tag :vendedor_id, options_from_collection_for_select(@vendedores, :id, :nome_completo, @filtros[:vendedor_id]), include_blank: 'Todos os corretores', class: 'form-select' %>
+    <% end %>
+    <%= select_tag :classificacao, options_for_select([['Ainda em aberto', ''], ['Sem classificação', 'sem']] + ESolicitacao::CLASSIFICACOES.invert.to_a + [['Todas, inclusive fechadas', 'todas']], @filtros[:classificacao]), class: 'form-select' %>
+    <div class="periodo" title="Período da simulação"><%= date_field_tag :de, @filtros[:de], class: 'form-control', 'aria-label': 'De' %><span>a</span><%= date_field_tag :ate, @filtros[:ate], class: 'form-control', 'aria-label': 'Até' %></div>
+    <button class="btn-azul btn-pequeno"><i class="bi bi-funnel"></i> Filtrar</button>
+    <% if @filtros.values.any?(&:present?) %><%= link_to 'Limpar', reativacao_path, class: 'btn-link-discreto' %><% end %>
+  <% end %>
+
+  <% if @simulacoes.empty? %>
+    <div class="cartao vazio-amigavel">
+      <i class="bi bi-search"></i>
+      <p>Nenhuma simulação parada com esses filtros.</p>
+    </div>
+  <% else %>
+    <div class="cartao">
+      <div class="cartao-titulo"><span>Simulações que não viraram digitação</span><span class="dica"><%= pluralize(@pagy.count, 'simulação', plural: 'simulações') %></span></div>
+      <% @simulacoes.each do |s| %>
+        <div class="reativar-item">
+          <div class="reativar-dados">
+            <div class="reativar-nome"><%= link_to s.e_cliente.nome_completo, e_solicitacao_path(s) %> <%= selo_classificacao(s) %></div>
+            <div class="dica mt-0">
+              <%= s.g_orgao&.descricao %> · simulada em <%= l(s.created_at.to_date) %><% if current_user.gestao? %> · <%= s.vendedor.primeiro_nome %><% end %>
+              · <%= @contatos[s.id] ? "último contato #{l(@contatos[s.id].to_date)}" : 'sem contato registrado' %>
+              <% if s.status == 'cancelada' %> · cancelada<% end %>
+            </div>
+          </div>
+          <div class="agenda-acoes">
+            <% if s.acompanha?(current_user) %>
+              <details class="acao-inline acao-larga">
+                <summary class="btn-claro btn-pequeno"><i class="bi bi-chat-dots"></i> Registrar contato</summary>
+                <%= form_with url: classificar_e_solicitacao_path(s, @filtros.merge(voltar: 'reativar')), method: :patch, local: true do %>
+                  <%= text_field_tag :contato, nil, class: 'form-control form-control-sm', required: true, maxlength: 200, placeholder: 'O que o cliente disse?' %>
+                  <%= select_tag :classificacao, options_for_select(ESolicitacao::CLASSIFICACOES.invert, s.classificacao), include_blank: 'Sem classificação', class: 'form-select form-select-sm' %>
+                  <button class="btn-azul btn-pequeno">Salvar</button>
+                <% end %>
+              </details>
+            <% end %>
+            <% if current_user.vende? || current_user.gestao? %>
+              <%= link_to new_e_solicitacao_path(cpf: s.e_cliente.cpf, tipo: 'simulacao', reativar: s.id), class: 'btn-azul btn-pequeno' do %><i class="bi bi-arrow-repeat"></i> Nova simulação<% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+      <% if @pagy.pages > 1 %><div class="mt-3"><%= pagy_bootstrap_nav(@pagy, link_extra: 'class="btn btn-outline-secondary btn-sm mx-1"').html_safe %></div><% end %>
+    </div>
+  <% end %>
+</div>

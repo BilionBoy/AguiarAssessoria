@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function contadores(c) {
     document.querySelectorAll(".js-badge-fila").forEach((b) => { b.textContent = c.fila > 0 ? c.fila : "" })
+    document.querySelectorAll(".js-badge-retornos").forEach((b) => { b.textContent = c.retornos > 0 ? c.retornos : "" })
     document.querySelectorAll(".js-badge-correcoes").forEach((b) => { b.textContent = c.correcoes > 0 ? c.correcoes : "" })
   }
 

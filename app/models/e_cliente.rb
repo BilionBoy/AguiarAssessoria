@@ -23,6 +23,8 @@ class ECliente < ApplicationRecord
   has_one_attached  :foto_contracheque
   has_one_attached  :documento_identificacao
   has_many_attached :outros_documentos
+  include AnexoSeguro
+  anexo_seguro :comprovante_residencia, :foto_contracheque, :documento_identificacao, :outros_documentos
 
   valor_monetario :ultima_margem
 

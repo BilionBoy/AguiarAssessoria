@@ -17,6 +17,7 @@ module Simpli
         pedidos
         contratos_por_status
         financeiro
+        crm
       end
       puts "Demo pronta: #{ESolicitacao.count} pedidos, #{EContrato.count} contratos, senha #{SENHA}"
     end
@@ -24,6 +25,7 @@ module Simpli
     private
 
     def limpar
+      ERetorno.delete_all
       EFechamentoItem.delete_all
       EFechamento.find_each { |f| f.comprovante.purge }
       EFechamento.delete_all
@@ -82,7 +84,7 @@ module Simpli
       Solicitacoes::Assumir.call(p6, @admin)
       Pendencias::Abrir.call(solicitacao: p6, usuario: @admin, motivo: 'documento', detalhe: 'O contracheque veio cortado; enviar a foto inteira.')
 
-      p7 = abrir(@marcos, 'LUCIANA FICTÍCIA ARAÚJO', gov, minutos: 180, vinculos: [{ identificador: '300777888', margem_disponivel: '520,00', margem_cartao: '95,00' }])
+      @p7 = p7 = abrir(@marcos, 'LUCIANA FICTÍCIA ARAÚJO', gov, minutos: 180, vinculos: [{ identificador: '300777888', margem_disponivel: '520,00', margem_cartao: '95,00' }])
       Solicitacoes::Assumir.call(p7, @irma)
       Solicitacoes::Responder.call(p7, @irma, resposta: 'Margem livre no Gov. RO. Seguem duas opções.', ofertas: [
         { g_banco_id: banco('Daycoval'), g_tipo_operacao_id: operacao('novo'), prazo: 96, valor_parcela: '280,00', valor_liberado: '8.500,00', produto: 'Tabela Gov RO 96x' },
@@ -117,7 +119,7 @@ module Simpli
       ])
       _ = d3
 
-      p11 = abrir(@marcos, 'SEBASTIÃO CANCELADO DEMO', gov, minutos: 400, vinculos: [{ identificador: '300999000' }])
+      @p11 = p11 = abrir(@marcos, 'SEBASTIÃO CANCELADO DEMO', gov, minutos: 400, vinculos: [{ identificador: '300999000' }])
       Solicitacoes::Cancelar.call(p11, @marcos, 'Cliente desistiu antes da consulta')
 
       p12 = abrir(@patricia, 'IRACEMA CORRIGIDA TESTE', inss, minutos: 130,
@@ -189,6 +191,34 @@ module Simpli
       ok!(Movimentos::Lancar.call(usuario: @gerente, dados: { user_id: @carlos.id, tipo: 'adiantamento', valor: '200,00', data: Date.current - 5, observacao: 'Adiantamento pedido pelo corretor' }))
       ok!(Movimentos::Lancar.call(usuario: @gerente, dados: { user_id: @marcos.id, tipo: 'adiantamento', valor: '80,00', data: Date.current - 4 }))
       ok!(Fechamentos::Montar.call(usuario: @gerente, corretor: @marcos, contrato_ids: [m1.id], movimentos: {}, observacao: 'Conferir antes de pagar'))
+    end
+
+    # Retornos em todos os estados e simulações paradas com cada classificação (respostas 8 a 10).
+    def crm
+      gov = orgao('gov_ro'); pvh = orgao('pref_pvh'); inss = orgao('inss')
+      antigas = [
+        [@juliana, 'ODETE REATIVAR EXEMPLO', pvh, 35, '77881', 'oferecer_depois', 'Margem baixa agora; refazer quando aumentar.'],
+        [@carlos, 'JOAQUIM PARADO FICTÍCIO', gov, 62, '300123456', 'sem_retorno', 'Margem livre de R$ 410,00.'],
+        [@patricia, 'BENEDITA JÁ FECHOU DEMO', inss, 20, '1234567890', 'fechou_negocio', 'Duas opções enviadas.']
+      ].map do |vend, nome, org, dias, ident, cls, resposta|
+        s = abrir(vend, nome, org, minutos: dias * 24 * 60, vinculos: [{ identificador: ident, especie: (org == inss ? '41' : nil), margem_disponivel: '410,00' }.compact])
+        Solicitacoes::Assumir.call(s, @irma)
+        ok!(Solicitacoes::Responder.call(s, @irma, resposta: resposta, ofertas: []))
+        ok!(Solicitacoes::Classificar.call(usuario: vend, solicitacao: s, classificacao: cls))
+        s
+      end
+      ok!(Solicitacoes::Classificar.call(usuario: @marcos, solicitacao: @p7, classificacao: 'aguardando_cliente', contato: 'Cliente vai conversar com a esposa e responde na semana.'))
+      ok!(Solicitacoes::Classificar.call(usuario: @marcos, solicitacao: @p11, classificacao: 'sem_interesse', contato: 'Disse que não quer mais empréstimo.'))
+      atrasado = ok!(Retornos::Agendar.call(usuario: @marcos, solicitacao: @p7, agendado_para: 1.hour.from_now, assunto: 'Ligar para saber se a esposa topou'))
+      atrasado.update_columns(agendado_para: Date.yesterday.in_time_zone.change(hour: 10))
+      ok!(Retornos::Agendar.call(usuario: @marcos, solicitacao: @p7, agendado_para: 2.hours.from_now, assunto: 'Mandar a simulação atualizada no WhatsApp'))
+      ok!(Retornos::Agendar.call(usuario: @juliana, solicitacao: antigas[0], agendado_para: (Date.current + 3).in_time_zone.change(hour: 9), assunto: 'Ver se a margem aumentou'))
+      feito = ok!(Retornos::Agendar.call(usuario: @carlos, solicitacao: antigas[1], agendado_para: 1.hour.from_now, assunto: 'Primeira tentativa de contato'))
+      ok!(Retornos::Atualizar.call(usuario: @carlos, retorno: feito, acao: 'concluir', resultado: 'Não atendeu; caixa postal'))
+      cancelado = ok!(Retornos::Agendar.call(usuario: @patricia, solicitacao: antigas[2], agendado_para: 1.day.from_now, assunto: 'Confirmar documentos'))
+      ok!(Retornos::Atualizar.call(usuario: @patricia, retorno: cancelado, acao: 'cancelar'))
+      metas = { @carlos.id => '40.000,00', @juliana.id => '20.000,00', @marcos.id => '25.000,00', @irma.id => '10.000,00', 'empresa' => '150.000,00' }
+      ok!(Metas::Definir.call(usuario: @gerente, mes: Date.current, valores: metas))
     end
 
     def ok!(resultado) = resultado.ok? ? resultado.registro : raise("demo: #{resultado.erro}")

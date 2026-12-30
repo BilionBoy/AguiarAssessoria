@@ -33,7 +33,7 @@
   <div class="ficha-secao">
     <div class="ficha-secao-titulo"><span class="icone">3</span> Atendimento</div>
     <% if s.origem %>
-      <div class="aviso-verde">Digitação a partir da simulação #<%= s.origem.numero %>. Os dados da oferta já vieram preenchidos.</div>
+      <div class="aviso-verde"><%= s.simulacao? ? "Nova simulação a partir da ##{s.origem.numero}: convênio e vínculos já vieram preenchidos; confira as margens." : "Digitação a partir da simulação ##{s.origem.numero}. Os dados da oferta já vieram preenchidos." %></div>
       <%= f.hidden_field :tipo %>
     <% else %>
       <div class="escolha-tipo mb-3">

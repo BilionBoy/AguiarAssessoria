@@ -9,6 +9,7 @@
       <%= render 'shared/notice' %>
 
       <%= turbo_frame_tag 'lista-pedidos', class: 'd-block', data: { turbo: false, lista: '1', atualiza: request.fullpath } do %>
+      <%= render 'retornos/lembrete' %>
       <% if @correcoes.any? %>
         <div class="aviso-vermelho">
           <strong><i class="bi bi-exclamation-triangle-fill"></i> <%= @correcoes.size %> correção(ões) esperando você:</strong>

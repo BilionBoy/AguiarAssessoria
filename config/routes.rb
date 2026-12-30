@@ -58,9 +58,14 @@ Rails.application.routes.draw do
       patch :devolver
       patch :responder
       patch :cancelar
+      patch :classificar
     end
     resources :e_pendencias, path: 'correcoes', only: :create
+    resources :retornos, only: :create
   end
+  # CRM (Fase 2, respostas 8 a 10)
+  resources :retornos, only: %i[index update]
+  get 'reativar', to: 'reativacao#index', as: :reativacao
   resources :e_pendencias, path: 'correcoes', only: [] do
     member { patch :responder }
   end
@@ -71,7 +76,9 @@ Rails.application.routes.draw do
   resources :e_clientes do
     collection { get :verificar_cpf, defaults: { format: :json } }
   end
-  resources :e_metas
+  resources :e_metas, only: %i[index] do
+    collection { post :definir }
+  end
   resources :users, path: 'usuarios', except: %i[show destroy] do
     member { patch :alternar_status }
   end

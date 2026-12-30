@@ -27,6 +27,8 @@
           <%= render 'resposta', s: s, atende: atende %>
         <% end %>
 
+        <%= render 'acompanhamento', s: s %>
+
         <div class="ficha-secao">
           <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-person-fill"></i></span> Cliente</div>
           <div class="dados">
@@ -74,7 +76,7 @@
           </ul>
           <% if s.origem %><div class="dica">Veio da simulação <%= link_to "##{s.origem.numero}", e_solicitacao_path(s.origem) %>.</div><% end %>
           <% s.derivadas.each do |d| %>
-            <div class="dica">Virou a digitação <%= link_to "##{d.numero}", e_solicitacao_path(d) %> (<%= d.status_nome %>).</div>
+            <div class="dica"><%= d.digitacao? ? "Virou a digitação" : "Reoferecida na simulação" %> <%= link_to "##{d.numero}", e_solicitacao_path(d) %> (<%= d.status_nome %>).</div>
           <% end %>
         </div>
       </div>

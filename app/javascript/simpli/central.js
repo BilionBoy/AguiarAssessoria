@@ -136,11 +136,39 @@
   document.addEventListener("input", (e) => { const f = e.target.closest("form.js-fechamento"); if (f) totaisFechamento(f) })
   document.addEventListener("change", (e) => { const f = e.target.closest("form.js-fechamento"); if (f) totaisFechamento(f) })
 
+  // Avisa na hora se o arquivo passa de 10 MB, antes de enviar.
+  document.addEventListener("change", (e) => {
+    const campo = e.target
+    if (!campo.matches('input[type="file"]')) return
+    const grande = [...campo.files].find((f) => f.size > 10 * 1024 * 1024)
+    campo.setCustomValidity(grande ? `${grande.name} tem mais de 10 MB. Tire uma foto menor ou envie em PDF.` : "")
+    if (grande) campo.reportValidity()
+  })
+
+  // Atalhos do retorno: preenchem data e hora sem abrir o calendário.
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".atalhos-hora button")
+    if (!b) return
+    const d = new Date(); d.setDate(d.getDate() + Number(b.dataset.dias)); d.setHours(Number(b.dataset.hora), 0, 0, 0)
+    const p = (n) => String(n).padStart(2, "0")
+    const campo = b.closest("form").querySelector(".js-agendar-hora")
+    campo.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:00`
+    b.closest("form").querySelector("[name=assunto]").focus()
+  })
+  // Só um painel de ação aberto por vez; clique fora fecha.
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll("details.acao-inline[open]").forEach((d) => { if (!d.contains(e.target)) d.removeAttribute("open") })
+  })
+  function esconderAtalhosVencidos() {
+    const agora = new Date().getHours()
+    document.querySelectorAll('.atalhos-hora button[data-dias="0"]').forEach((b) => { if (agora >= Number(b.dataset.hora)) b.hidden = true })
+  }
+
   // Quadro trocado pelo Turbo (ex.: depois de Assumir/Responder): prepara os campos novos.
   document.addEventListener("turbo:frame-load", (e) => { prepararDinheiro(e.target); prepararRepetiveis(e.target); limitarDatas(e.target); prepararPago(e.target) })
 
   document.addEventListener("DOMContentLoaded", () => {
-    prepararDinheiro(document); prepararRepetiveis(document); limitarDatas(document); prepararPago(document)
+    prepararDinheiro(document); prepararRepetiveis(document); limitarDatas(document); prepararPago(document); esconderAtalhosVencidos()
     document.querySelectorAll("form.js-fechamento").forEach(totaisFechamento)
     document.querySelectorAll("form.js-nova-solicitacao").forEach((form) => {
       aplicarConvenio(form)

@@ -2,7 +2,7 @@
 
 # Central de solicitações (ADR-001): o vendedor pede, o operador assume e responde ou digita.
 class ESolicitacoesController < ApplicationController
-  before_action :set_solicitacao, only: %i[show pdf assumir devolver responder cancelar]
+  before_action :set_solicitacao, only: %i[show pdf assumir devolver responder cancelar classificar]
   before_action :exigir_operador, only: %i[fila assumir devolver responder]
 
   def index
@@ -82,6 +82,12 @@ class ESolicitacoesController < ApplicationController
     responder_com Solicitacoes::Cancelar.call(@solicitacao, current_user, params[:motivo]), 'Pedido cancelado'
   end
 
+  def classificar
+    r = Solicitacoes::Classificar.call(usuario: current_user, solicitacao: @solicitacao, classificacao: params[:classificacao], contato: params[:contato])
+    voltar = params[:voltar] == 'reativar' ? reativacao_path(request.query_parameters.except(:voltar)) : e_solicitacao_path(@solicitacao)
+    redirect_to voltar, (r.ok? ? :notice : :alert) => (r.ok? ? 'Negociação atualizada' : r.erro)
+  end
+
   private
 
   def acesso_de_vendedor?
@@ -119,6 +125,8 @@ class ESolicitacoesController < ApplicationController
                         g_tipo_operacao: @oferta.g_tipo_operacao, produto: @oferta.produto, prazo: @oferta.prazo,
                         valor_parcela: @oferta.valor_parcela, valor_liberado: @oferta.valor_liberado)
       s
+    elsif (anterior = ESolicitacao.visiveis_para(current_user).find_by(id: params[:reativar], tipo: ESolicitacao::SIMULACAO))
+      Solicitacoes::Reaproveitar.call(anterior)
     else
       s = ESolicitacao.new(tipo: params[:tipo].presence_in(ESolicitacao::TIPOS.keys) || ESolicitacao::SIMULACAO)
       s.vinculos.build

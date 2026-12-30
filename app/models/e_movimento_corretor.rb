@@ -15,6 +15,8 @@ class EMovimentoCorretor < ApplicationRecord
   belongs_to :criado_por, class_name: 'User', optional: true
   has_many :fechamento_itens, class_name: 'EFechamentoItem', foreign_key: :e_movimento_corretor_id, dependent: :restrict_with_error
   has_one_attached :comprovante
+  include AnexoSeguro
+  anexo_seguro :comprovante
 
   valor_monetario :valor
 

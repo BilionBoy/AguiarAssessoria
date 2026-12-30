@@ -10,6 +10,8 @@ class EFechamento < ApplicationRecord
   belongs_to :pago_por, class_name: 'User', optional: true
   has_many :itens, -> { order(:id) }, class_name: 'EFechamentoItem', dependent: :destroy
   has_one_attached :comprovante
+  include AnexoSeguro
+  anexo_seguro :comprovante
 
   scope :recentes, -> { order(created_at: :desc, id: :desc) }
   scope :rascunhos, -> { where(status: 'rascunho') }

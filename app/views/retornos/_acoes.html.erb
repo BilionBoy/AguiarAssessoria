@@ -1,0 +1,19 @@
+<div class="agenda-acoes">
+  <details class="acao-inline">
+    <summary class="btn-claro btn-pequeno"><i class="bi bi-check2"></i> Feito</summary>
+    <%= form_with url: retorno_path(r), method: :patch, local: true do %>
+      <%= hidden_field_tag :acao, 'concluir' %><%= hidden_field_tag :voltar, voltar %>
+      <%= text_field_tag :resultado, nil, class: 'form-control form-control-sm', placeholder: 'Como foi? (opcional)', maxlength: 250 %>
+      <button class="btn-azul btn-pequeno">Confirmar</button>
+    <% end %>
+  </details>
+  <details class="acao-inline">
+    <summary class="btn-claro btn-pequeno"><i class="bi bi-calendar2-week"></i> Reagendar</summary>
+    <%= form_with url: retorno_path(r), method: :patch, local: true do %>
+      <%= hidden_field_tag :acao, 'reagendar' %><%= hidden_field_tag :voltar, voltar %>
+      <%= datetime_local_field_tag :agendado_para, nil, class: 'form-control form-control-sm', required: true, min: Time.current.strftime('%Y-%m-%dT%H:%M') %>
+      <button class="btn-azul btn-pequeno">Salvar</button>
+    <% end %>
+  </details>
+  <%= button_to retorno_path(r), method: :patch, params: { acao: 'cancelar', voltar: voltar }, class: 'btn-link-discreto', form: { onsubmit: "return confirm('Cancelar este retorno?')" } do %>Cancelar<% end %>
+</div>

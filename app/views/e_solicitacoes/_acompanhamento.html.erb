@@ -1,0 +1,55 @@
+<% pode = s.acompanha?(current_user)
+   pendentes = s.retornos.select(&:pendente?) %>
+<% if pode || s.classificacao || pendentes.any? %>
+<div class="ficha-secao" id="acompanhamento">
+  <div class="ficha-secao-titulo"><span class="icone"><i class="bi bi-telephone-forward"></i></span> Acompanhamento</div>
+
+  <div class="acomp-bloco">
+    <div class="acomp-rotulo">Negociação</div>
+    <div>
+    <% if pode %>
+      <%= form_with url: classificar_e_solicitacao_path(s), method: :patch, local: true, class: 'chips' do %>
+        <% ESolicitacao::CLASSIFICACOES.each do |codigo, nome| %>
+          <% ativa = s.classificacao == codigo %>
+          <button name="classificacao" value="<%= ativa ? '' : codigo %>" class="chip chip-<%= codigo %><%= ' ativa' if ativa %>" title="<%= ativa ? 'Clique para tirar' : 'Marcar' %>"><%= nome %></button>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= selo_classificacao(s) || content_tag(:span, 'Sem classificação', class: 'dica') %>
+    <% end %>
+    </div>
+  </div>
+
+  <div class="acomp-bloco">
+    <div class="acomp-rotulo">Retornos</div>
+    <div>
+    <% pendentes.each do |r| %>
+      <div class="agenda-item<%= ' atrasado' if r.atrasado? %>">
+        <div class="agenda-quando"><%= quando_retorno(r.agendado_para) %><% if r.atrasado? %><small>atrasado</small><% end %></div>
+        <div class="agenda-assunto"><%= r.assunto %></div>
+        <% if r.pode_mexer?(current_user) %>
+          <%= render 'retornos/acoes', r: r, voltar: nil %>
+        <% end %>
+      </div>
+    <% end %>
+    <% if pode %>
+      <%= form_with url: e_solicitacao_retornos_path(s), method: :post, local: true, class: 'agendar js-agendar' do %>
+        <div class="agendar-campos">
+          <%= datetime_local_field_tag :agendado_para, nil, class: 'form-control js-agendar-hora', required: true, min: Time.current.strftime('%Y-%m-%dT%H:%M') %>
+          <%= text_field_tag :assunto, nil, class: 'form-control', required: true, maxlength: 120, placeholder: 'O que fazer? Ex.: ligar para confirmar a margem' %>
+          <button class="btn-azul btn-pequeno"><i class="bi bi-plus-lg"></i> Agendar</button>
+        </div>
+        <div class="atalhos-hora">
+          <button type="button" data-dias="0" data-hora="17">Hoje 17h</button>
+          <button type="button" data-dias="1" data-hora="9">Amanhã 9h</button>
+          <button type="button" data-dias="3" data-hora="9">Em 3 dias</button>
+          <button type="button" data-dias="7" data-hora="9">Em 1 semana</button>
+        </div>
+      <% end %>
+    <% elsif pendentes.empty? %>
+      <span class="dica">Nenhum retorno agendado.</span>
+    <% end %>
+    </div>
+  </div>
+</div>
+<% end %>
