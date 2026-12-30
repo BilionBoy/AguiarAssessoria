@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 namespace :simpli do
-  desc 'Só no Mac/dev: equipe e pedidos fictícios em todos os estados da central (nunca em produção)'
+  desc 'Mac/dev e homologação: equipe e pedidos fictícios em todos os estados (nunca na produção)'
   task demo: :environment do
-    abort 'Proibido em produção' if Rails.env.production?
+    abort 'Proibido em produção' if Rails.env.production? && !Simpli.homologacao?
 
     require Rails.root.join('lib/simpli/demo')
     Simpli::Demo.new.call

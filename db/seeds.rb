@@ -105,6 +105,8 @@ ActiveRecord::Base.transaction do
   catalog_record(GStatusContrato, 'Cancelado')
   catalog_record(GStatusContrato, 'Reprovado')
 
+  # Status de contrato com código, na lista do escritório (GStatusContrato::CATALOGO).
+  StatusContrato::Atualizar.call
   # Tipos de operação na lista e na ordem do escritório (GTipoOperacao::CATALOGO).
   TiposOperacao::Atualizar.call
 

@@ -2,7 +2,7 @@
    livres = fila.select(&:livre?)
    grupos = [[1, 'Prioridade 1 · Cliente presencial', 'p1', 'presenciais'], [2, 'Prioridade 2 · Digitação', 'p2', 'digitacoes'], [3, 'Prioridade 3 · Simulação', 'p3', 'simulacoes']]
    grupos = grupos.select { |g| g[3] == ver } if ver && ver != 'minhas'
-   grupos = [] if ver == 'minhas' 
+   grupos = [] if ver == 'minhas'
    minhas = fila.select { |s| s.operador_id == current_user.id }
    outros = fila.select { |s| s.operador_id.present? && s.operador_id != current_user.id }
    aguardando_vendedor = fila.select { |s| s.status == 'aguardando_correcao' } %>

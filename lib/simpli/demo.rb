@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 module Simpli
-  # Dados fictícios para validar a central no Mac: equipe do dossiê e um pedido em cada estado possível.
+  # Dados fictícios para o Mac e a homologação: equipe do dossiê e um pedido em cada estado possível.
   class Demo
     SENHA = 'Next@2026'
 
     def call
-      raise 'simpli:demo não roda em produção' if Rails.env.production?
+      raise 'simpli:demo não roda em produção' if Rails.env.production? && !Simpli.homologacao?
 
       ActiveRecord::Base.transaction do
         limpar
@@ -15,6 +15,7 @@ module Simpli
         @admin.update!(e_empresa: @empresa) if @admin.e_empresa.nil?
         equipe
         pedidos
+        contratos_por_status
       end
       puts "Demo pronta: #{ESolicitacao.count} pedidos, #{EContrato.count} contratos, senha #{SENHA}"
     end
@@ -48,6 +49,7 @@ module Simpli
     end
 
     def equipe
+      @gerente = usuario('gerente@demo.simpli', 'Gerente Demo', cpf(6), g_tipo_usuario: GTipoUsuario.find_by!(codigo: 'gerente'))
       @irma = usuario('irma@demo.simpli', 'Ana Paula Aguiar', cpf(1), opera: true)
       @carlos = usuario('carlos@demo.simpli', 'Carlos Henrique Souza', cpf(2))
       @juliana = usuario('juliana@demo.simpli', 'Juliana Martins Rocha', cpf(3))
@@ -144,6 +146,21 @@ module Simpli
       abrir(vendedor, origem.e_cliente.nome_completo, origem.g_orgao, tipo: 'digitacao', minutos: minutos, origem: origem,
                                                                       operacoes: [{ e_oferta_id: oferta.id, g_tipo_operacao_id: oferta.g_tipo_operacao_id, g_banco_id: oferta.g_banco_id,
                                                                                     prazo: oferta.prazo, valor_parcela: oferta.valor_parcela.to_s, valor_liberado: oferta.valor_liberado.to_s }])
+    end
+
+    # Um contrato avulso por status, para testar acompanhamento, Pago e totais (DEMO-<status>).
+    def contratos_por_status
+      clientes = ECliente.where(e_empresa_id: @empresa.id).order(:id).to_a
+      corretores = [@carlos, @juliana, @marcos, @patricia, @irma]
+      bancos = GBanco.order(:nome_fantasia).limit(5).pluck(:id)
+      GStatusContrato.na_ordem.where.not(codigo: nil).each_with_index do |st, i|
+        c = EContrato.find_or_initialize_by(numero_contrato: "DEMO-#{st.codigo.upcase}")
+        c.assign_attributes(e_empresa_id: @empresa.id, e_cliente: clientes[i % clientes.size], user: corretores[i % corretores.size],
+                            g_orgao: orgao('gov_ro'), g_banco_id: bancos[i % bancos.size], g_tipo_operacao_id: operacao('novo'),
+                            g_status_contrato: st, quantidade_parcelas: 84, valor_parcela: 100 + (i * 25), valor_total: 4000 + (i * 900),
+                            data_cadastro: Date.current - (20 - i), data_pagamento: (Date.current - 2 if st.pago?))
+        c.save!
+      end
     end
 
     def orgao(codigo) = GOrgao.find_by!(codigo: codigo)

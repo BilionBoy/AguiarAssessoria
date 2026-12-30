@@ -1,0 +1,26 @@
+# Homologação do SIM: mesma imagem, banco e arquivos próprios, só dados fictícios.
+# Uso: docker compose -f docker-compose.yml -f docker-compose.homolog.yml up -d --no-deps homolog
+services:
+  homolog:
+    image: aguiarassessoria-app
+    container_name: aguiarassessoria_homolog
+    restart: always
+    depends_on:
+      - db
+    env_file: .env.production
+    environment:
+      DATABASE_HOST: db
+      POSTGRES_DB: aguiarassessoria_homolog
+      HOMOLOGACAO: "1"
+      WEB_CONCURRENCY: "0"
+    mem_limit: 512m
+    cpus: "0.5"
+    ports:
+      - "127.0.0.1:3005:3000"
+    volumes:
+      - storage_homolog:/app/storage
+    networks:
+      - internal
+
+volumes:
+  storage_homolog:

@@ -50,6 +50,7 @@
     <%= javascript_importmap_tags %>
   </head>
   <body class="" <%= tag.attributes(data: { avisos_url: (avisos_e_solicitacoes_path if user_signed_in?), operador: (current_user&.operador? ? '1' : '0') }) %>>
+    <%= render 'shared/faixa_homologacao' %>
     <!-- Main navbar -->
     <%= render "shared/navbar" %>
     <!-- Page content -->
